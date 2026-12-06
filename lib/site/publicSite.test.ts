@@ -9,7 +9,7 @@ test("public pages omit paid routes and an empty about page", () => {
   assert.equal(business.abn, "94 203 108 486");
   assert.equal(business.legalName, "Wafa Abdalla");
   assert.equal(business.operatorKind, "sole trader");
-  assert.equal(business.contactEmail, "");
+  assert.equal(business.contactEmail, "moneyfinderapp@gmail.com");
   assert.equal(business.refundPolicy, "");
   assert.deepEqual(business.testimonials, []);
   const paths = publicPages().map((page) => page.path);
@@ -32,7 +32,7 @@ test("structured data states the A$47 product and no unfilled business facts", (
   assert.equal(organisation?.url, `${SITE_ORIGIN}/`);
   assert.equal(organisation?.legalName, "Wafa Abdalla");
   assert.equal(organisation?.taxID, "94 203 108 486");
-  assert.equal("email" in (organisation ?? {}), false);
+  assert.equal(organisation?.email, "moneyfinderapp@gmail.com");
   assert.equal(product?.name, "Money Finder Money Map");
   const offers = product?.offers as { price?: string; priceCurrency?: string };
   assert.equal(offers.price, "47");

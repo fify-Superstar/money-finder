@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { business, filled } from "@/lib/site/business";
+import { business } from "@/lib/site/business";
 import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
 export const metadata: Metadata = {
@@ -48,24 +48,14 @@ export default function PrivacyPage() {
           payment record.
         </p>
         <p>
-          {filled(business.contactEmail) ? (
-            <>
-              Privacy questions:{" "}
-              <a
-                className="underline hover:text-ink"
-                href={`mailto:${business.contactEmail.trim()}`}
-              >
-                {business.contactEmail.trim()}
-              </a>
-              . Do not send payment card numbers by email.
-            </>
-          ) : (
-            <>
-              If you have a privacy question about Money Finder, use the
-              contact details you already have. Do not send payment card
-              numbers by email.
-            </>
-          )}
+          Privacy questions:{" "}
+          <a
+            className="underline hover:text-ink"
+            href={`mailto:${business.contactEmail.trim()}`}
+          >
+            {business.contactEmail.trim()}
+          </a>
+          . Do not send payment card numbers by email.
         </p>
       </div>
     </Container>

@@ -28,7 +28,7 @@ export const business: BusinessDetails = {
   legalName: "Wafa Abdalla",
   operatorKind: "sole trader",
   abn: "94 203 108 486",
-  contactEmail: "",
+  contactEmail: "moneyfinderapp@gmail.com",
   refundPolicy: "",
   about: "",
   testimonials: [],
