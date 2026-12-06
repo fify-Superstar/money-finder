@@ -6,7 +6,9 @@ import {
   createUnpaidAccessRecord,
   getCustomerPremiumStartHref,
   getCustomerStartHref,
+  getOfferedPremiumStartHref,
   getStripeHandoffConfig,
+  PREMIUM_TIER_FOR_SALE,
   hasRecordedPayment,
   isPaymentLinked,
   isPremiumPaymentLinked,
@@ -17,6 +19,10 @@ import {
   serializePaymentAccess,
   stripeHandoff,
 } from "./handoff.ts";
+import {
+  PREMIUM_AMOUNT_CENTS,
+  classifyPaidProductTier,
+} from "./verifySession.ts";
 
 const EXAMPLE_PAYMENT_LINK = "https://buy.stripe.com/test_example_only";
 
@@ -99,6 +105,22 @@ test("complete route requires Stripe retrieval and does not treat session_id as 
   assert.match(success, /\/api\/stripe\/complete/);
   assert.match(success, /verifyAccessToken/);
   assert.doesNotMatch(success, /hasRecordedPayment/);
+});
+
+test("premium sales are paused without dropping the A$97 link or access check", () => {
+  assert.equal(PREMIUM_TIER_FOR_SALE, false);
+  assert.equal(getOfferedPremiumStartHref(), null);
+  assert.equal(
+    stripeHandoff.paymentLinkUrl,
+    "https://buy.stripe.com/3cI8wQdeocHWg5lbeddnW02",
+  );
+  assert.equal(getCustomerStartHref(), stripeHandoff.paymentLinkUrl);
+  assert.equal(
+    stripeHandoff.premiumPaymentLinkUrl,
+    "https://buy.stripe.com/8x2cN65LW9vK2evbeddnW03",
+  );
+  assert.equal(PREMIUM_AMOUNT_CENTS, 9700);
+  assert.equal(classifyPaidProductTier(PREMIUM_AMOUNT_CENTS, "aud"), "premium");
 });
 
 test("live handoff uses the current Standard and Premium checkout links", () => {

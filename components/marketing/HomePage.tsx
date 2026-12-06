@@ -1,3 +1,4 @@
+import { MobilePurchaseBar } from "@/components/marketing/MobilePurchaseBar";
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
 import { exampleMatches } from "@/lib/marketing/exampleMap";
 import { Container } from "@/components/layout/Container";
@@ -5,8 +6,9 @@ import { PricingTiers } from "@/components/marketing/PricingTiers";
 import { ReferralCapture } from "@/components/share/ReferralCapture";
 import { ShareMoneyMapCta } from "@/components/share/ShareMoneyMapCta";
 import { Button } from "@/components/ui/Button";
+import { PREMIUM_TIER_FOR_SALE } from "@/lib/payment/handoff";
 
-const faqs = [
+const sharedFaqs = [
   {
     question: "Why pay when I can find income ideas for free?",
     answer:
@@ -15,7 +17,7 @@ const faqs = [
   {
     question: "What happens after I pay?",
     answer:
-      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a human review and a tailored first-month plan. Keep your checkout confirmation link so you can return on the same browser.",
+      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Keep your checkout confirmation link so you can return on the same browser.",
   },
   {
     question: "What is Money Finder?",
@@ -47,6 +49,14 @@ const faqs = [
     answer:
       "Yes. After you have a Money Map, you can retake the assessment. A retake starts a fresh questionnaire rather than showing a completed screen.",
   },
+];
+
+const premiumFaqs = [
+  {
+    question: "What happens after I pay?",
+    answer:
+      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a human review and a tailored first-month plan. Keep your checkout confirmation link so you can return on the same browser.",
+  },
   {
     question: "Which Money Map should I choose?",
     answer:
@@ -54,9 +64,19 @@ const faqs = [
   },
 ];
 
+function faqsFor(premiumForSale: boolean) {
+  if (!premiumForSale) {
+    return sharedFaqs;
+  }
+
+  return sharedFaqs.map((item) =>
+    item.question === "What happens after I pay?" ? premiumFaqs[0] : item,
+  ).concat(premiumFaqs[1]);
+}
+
 type HomePageProps = {
   standardHref: string;
-  premiumHref: string;
+  premiumHref: string | null;
   paymentLinked: boolean;
 };
 
@@ -65,6 +85,8 @@ export function HomePage({
   premiumHref,
   paymentLinked,
 }: HomePageProps) {
+  const premiumForSale = PREMIUM_TIER_FOR_SALE && Boolean(premiumHref);
+  const faqs = faqsFor(premiumForSale);
   return (
     <div className="premium-home">
       <ReferralCapture />
@@ -340,11 +362,16 @@ export function HomePage({
       <section id="pricing" className="scroll-mt-24">
         <Container className="py-16 sm:py-20">
           <div className="mb-9 text-center">
-            <p className="premium-eyebrow">CHOOSE YOUR NEXT STEP</p>
-            <h2 className="premium-heading mt-4">Clarity, at your pace.</h2>
+            <p className="premium-eyebrow">
+              {premiumForSale ? "CHOOSE YOUR NEXT STEP" : "ONE-TIME PAYMENT"}
+            </p>
+            <h2 className="premium-heading mt-4">
+              {premiumForSale ? "Clarity, at your pace." : "Your Money Map."}
+            </h2>
             <p className="mx-auto mt-4 max-w-xl text-muted">
-              Start with an automated Money Map, or add a human review and a
-              tailored plan for your first month.
+              {premiumForSale
+                ? "Start with an automated Money Map, or add a human review and a tailored plan for your first month."
+                : "Pay A$47 once, then answer 12 questions. You get your ranked Top 3, why they fit, and practical first actions."}
             </p>
           </div>
           <PricingTiers
@@ -419,7 +446,7 @@ export function HomePage({
           <ShareMoneyMapCta />
         </div>
       </Container>
-      <div className="mobile-purchase-bar" aria-label="Get your Money Map">
+      <MobilePurchaseBar>
         <div>
           <p className="text-sm font-medium">Your personalised Top 3</p>
           <p className="mt-1 text-xs text-muted">A$47 once · no subscription</p>
@@ -429,7 +456,7 @@ export function HomePage({
             Get my map ↗
           </Button>
         </PaymentClickTracker>
-      </div>
+      </MobilePurchaseBar>
     </div>
   );
 }

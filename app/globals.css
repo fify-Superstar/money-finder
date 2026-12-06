@@ -263,6 +263,28 @@ footer {
 .mobile-purchase-bar {
   display: none;
 }
+.mobile-purchase-bar[data-blocked="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (max-width: 639px) and (max-height: 720px) {
+  .premium-shell img {
+    width: 56px !important;
+    height: 56px !important;
+    max-height: 56px !important;
+  }
+  .premium-shell .site-navigation {
+    padding: 4px;
+  }
+  .premium-shell .site-navigation a {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .premium-hero > div {
+    padding-top: 0.25rem;
+  }
+}
 @media (max-width: 639px) {
   .premium-home {
     padding-bottom: 24px;

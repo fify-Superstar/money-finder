@@ -1,14 +1,14 @@
 import { HomePage } from "@/components/marketing/HomePage";
 import {
-  getCustomerPremiumStartHref,
   getCustomerStartHref,
+  getOfferedPremiumStartHref,
   isPaymentLinked,
 } from "@/lib/payment/handoff";
 
 export default function Home() {
   const paymentLinked = isPaymentLinked();
   const standardHref = getCustomerStartHref();
-  const premiumHref = getCustomerPremiumStartHref();
+  const premiumHref = getOfferedPremiumStartHref();
 
   return (
     <HomePage

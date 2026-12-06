@@ -15,6 +15,14 @@ const CURRENT_PAYMENT_LINKS: EnvLike = {
   STRIPE_PREMIUM_PAYMENT_LINK_URL: "https://buy.stripe.com/8x2cN65LW9vK2evbeddnW03",
 };
 
+/**
+ * Public sales of the A$97 Premium tier.
+ * Set this to true to show the Premium card, copy, and Payment Link again.
+ * Paid-access verification still accepts 9700 AUD cents either way, so an
+ * existing Premium buyer keeps access while this is false.
+ */
+export const PREMIUM_TIER_FOR_SALE: boolean = false;
+
 export const PAYMENT_SUCCESS_PATH = "/success";
 export const POST_PAYMENT_CONTINUE_PATH = "/assessment";
 export const RESULTS_PATH = "/results";
@@ -114,6 +122,19 @@ export function getCustomerPremiumStartHref(
   config: StripePaymentHandoffConfig = getStripeHandoffConfig(),
 ): string {
   return config.premiumPaymentLinkUrl ?? POST_PAYMENT_CONTINUE_PATH;
+}
+
+/**
+ * Premium checkout URL for visitors. Null while Premium sales are paused,
+ * so pages do not render the Payment Link.
+ */
+export function getOfferedPremiumStartHref(
+  config: StripePaymentHandoffConfig = getStripeHandoffConfig(),
+): string | null {
+  if (!PREMIUM_TIER_FOR_SALE) {
+    return null;
+  }
+  return getCustomerPremiumStartHref(config);
 }
 
 export function isPaymentLinked(

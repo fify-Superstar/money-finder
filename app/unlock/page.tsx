@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
 import {
   getCustomerStartHref,
-  getCustomerPremiumStartHref,
+  getOfferedPremiumStartHref,
   isPaymentLinked,
 } from "@/lib/payment/handoff";
 
@@ -13,12 +13,18 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 export default function UnlockPage() {
+  const premiumHref = getOfferedPremiumStartHref();
+
   return (
     <Container className="py-12 sm:py-16">
       <PageHeader
         eyebrow="PAID ASSESSMENT · SECURE ACCESS"
         title="Your personal Money Map starts here."
-        description="Choose your Money Map below. After verified payment, you can complete your assessment and see your personal matches and scores."
+        description={
+          premiumHref
+            ? "Choose your Money Map below. After verified payment, you can complete your assessment and see your personal matches and scores."
+            : "Get your Money Map below. After verified payment, you can complete your assessment and see your personal matches and scores."
+        }
       />
       <div className="mb-8 rounded-2xl border border-line bg-cream p-5 text-sm leading-relaxed text-muted">
         Already paid? Open the confirmation link from your Stripe checkout in
@@ -28,7 +34,7 @@ export default function UnlockPage() {
       <PricingTiers
         id="pricing"
         standardHref={getCustomerStartHref()}
-        premiumHref={getCustomerPremiumStartHref()}
+        premiumHref={premiumHref}
         paymentLinked={isPaymentLinked()}
       />
     </Container>
