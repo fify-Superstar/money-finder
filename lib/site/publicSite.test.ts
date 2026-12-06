@@ -11,7 +11,7 @@ test("public pages include About once it is written and omit paid routes", () =>
   assert.match(business.about, /Get your Money Map/);
   assert.equal(business.abn, "94 203 108 486");
   assert.equal(business.legalName, "Wafa Abdalla");
-  assert.equal(business.operatorKind, "sole trader");
+  assert.equal(business.operatorKind, "");
   assert.equal(business.contactEmail, "moneyfinderapp@gmail.com");
   assert.match(business.refundPolicy, /14 days/);
   assert.match(business.refundPolicy, /refund you in full/);
@@ -23,11 +23,12 @@ test("public pages include About once it is written and omit paid routes", () =>
   assert.equal(paths.includes("/about"), true);
   assert.equal(paths.includes("/assessment"), false);
   assert.equal(paths.includes("/results"), false);
-  assert.equal(operatorLine(), "Wafa Abdalla, sole trader");
+  assert.equal(operatorLine(), "Wafa Abdalla · ABN 94 203 108 486");
   assert.equal(
     operatorStatement(),
-    "Money Finder is operated by Wafa Abdalla, trading as a sole trader. ABN 94 203 108 486.",
+    "Money Finder is operated by Wafa Abdalla. ABN 94 203 108 486.",
   );
+  assert.equal(JSON.stringify(business).includes("sole trader"), false);
 });
 
 test("structured data states the A$47 product and no unfilled business facts", () => {

@@ -31,9 +31,6 @@ export function SiteFooter({
             {operatorLine() ? (
               <p className="mt-2">{operatorLine()}</p>
             ) : null}
-            {filled(business.abn) ? (
-              <p className="mt-1">ABN {business.abn.trim()}</p>
-            ) : null}
             {filled(business.contactEmail) ? (
               <p className="mt-1">
                 <a

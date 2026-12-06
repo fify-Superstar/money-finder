@@ -10,7 +10,7 @@ export type Testimonial = {
 export type BusinessDetails = {
   /** Operator’s name. Empty until the owner supplies it. */
   legalName: string;
-  /** How they trade, for example "sole trader". Empty until supplied. */
+  /** Unused display label. Leave empty. */
   operatorKind: string;
   /** Australian Business Number, kept in the display format the owner gave. */
   abn: string;
@@ -26,7 +26,7 @@ export type BusinessDetails = {
 
 export const business: BusinessDetails = {
   legalName: "Wafa Abdalla",
-  operatorKind: "sole trader",
+  operatorKind: "",
   abn: "94 203 108 486",
   contactEmail: "moneyfinderapp@gmail.com",
   refundPolicy:
@@ -39,30 +39,28 @@ Our 12-question assessment creates a personalised Money Map based on your answer
 
 We believe exploring extra income should feel straightforward and free of hype. There are no income promises. You decide what you're ready to try.
 
-Money Finder is run by Wafa Abdalla, sole trader, Melbourne (ABN 94 203 108 486). Questions? Email moneyfinderapp@gmail.com.
+Questions? Email moneyfinderapp@gmail.com.
 
 Ready to see what fits? Get your Money Map.`,
   testimonials: [],
 };
 
-/** Compact footer line, for example "Wafa Abdalla, sole trader". */
+/** Footer line, for example "Wafa Abdalla · ABN 94 203 108 486". */
 export function operatorLine(): string {
   const name = business.legalName.trim();
-  const kind = business.operatorKind.trim();
-  if (name && kind) return `${name}, ${kind}`;
-  return name || kind;
+  const abn = business.abn.trim();
+  if (name && abn) return `${name} · ABN ${abn}`;
+  if (abn) return `ABN ${abn}`;
+  return name;
 }
 
-/** Terms sentence. Null when the owner has not supplied a name, status, or ABN. */
+/** Terms sentence. Null when the owner has not supplied a name or ABN. */
 export function operatorStatement(): string | null {
   const name = business.legalName.trim();
-  const kind = business.operatorKind.trim();
   const abn = business.abn.trim();
-  if (!name && !kind && !abn) return null;
-  const who =
-    name && kind ? `${name}, trading as a ${kind}` : name || `a ${kind}`;
+  if (!name && !abn) return null;
   const parts: string[] = [];
-  if (name || kind) parts.push(`Money Finder is operated by ${who}.`);
+  if (name) parts.push(`Money Finder is operated by ${name}.`);
   if (abn) parts.push(`ABN ${abn}.`);
   return parts.join(" ");
 }
