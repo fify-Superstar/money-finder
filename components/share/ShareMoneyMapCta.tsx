@@ -51,7 +51,7 @@ export function ShareMoneyMapCta({ inviteUrl = null }: ShareMoneyMapCtaProps) {
   return (
     <aside
       id="share-money-finder"
-      className="rounded-3xl border border-line bg-cream/70 px-6 py-8"
+      className="no-print rounded-3xl border border-line bg-cream/70 px-6 py-8"
     >
       <p className="text-sm font-medium uppercase tracking-[0.16em] text-copper">
         Share Money Finder

@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { getCustomerStartHref, isPaymentLinked } from "@/lib/payment/handoff";
+import { siteJsonLdMarkup } from "@/lib/site/jsonLd";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -62,6 +63,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </main>
           <SiteFooter paymentLinked={paymentLinked} />
         </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: siteJsonLdMarkup() }}
+        />
         <Analytics />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-4BR3XEQRF0"

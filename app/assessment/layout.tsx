@@ -1,6 +1,14 @@
 import { AssessmentProvider } from "@/lib/assessment";
+import { readPaidSessionId } from "@/lib/payment/readPaidSessionId";
 import type { ReactNode } from "react";
 
-export default function AssessmentLayout({ children }: { children: ReactNode }) {
-  return <AssessmentProvider>{children}</AssessmentProvider>;
+export default async function AssessmentLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const sessionId = await readPaidSessionId();
+  return (
+    <AssessmentProvider sessionId={sessionId}>{children}</AssessmentProvider>
+  );
 }

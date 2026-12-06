@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Assessment — Money Finder",
   description:
     "Answer 12 questions to receive a personalised Top 3 Money Map. Results are matches, not guaranteed income.",
+  robots: { index: false, follow: false },
 };
 
 export default async function AssessmentPage() {

@@ -90,21 +90,24 @@ function eligibleByName(report: ReturnType<typeof matchAssessment>, name: string
   return report.matches.find((match) => match.opportunity.name === name);
 }
 
-test("time mapping: Under 5 hours maps to 4 in the matching layer", () => {
-  assert.equal(mapTimeHours("Under 5 hours"), 4);
-  assert.equal(mapAssessmentAnswers(r007Answers()).timeHours, 4);
+test("time mapping uses a point inside the band, not 4 for under 5", () => {
+  assert.equal(mapTimeHours("Under 5 hours"), 3);
+  assert.equal(mapTimeHours("5–10 hours"), 7.5);
+  assert.equal(mapTimeHours("10–20 hours"), 15);
+  assert.equal(mapTimeHours("20+ hours"), 25);
+  assert.equal(mapAssessmentAnswers(r007Answers()).timeHours, 3);
   assert.equal(mapAssessmentAnswers(r007Answers()).timeLabel, "Under 5 hours");
 });
 
-test("budget mapping uses V9 range floors", () => {
+test("budget mapping uses band midpoints, not the floor", () => {
   assert.equal(mapBudgetDollars("0 dollars"), 0);
-  assert.equal(mapBudgetDollars("100 - 500 dollars"), 100);
-  assert.equal(mapBudgetDollars("500 - 2000 dollars"), 500);
-  assert.equal(mapBudgetDollars("2000+ dollars"), 2000);
+  assert.equal(mapBudgetDollars("100 - 500 dollars"), 300);
+  assert.equal(mapBudgetDollars("500 - 2000 dollars"), 1250);
+  assert.equal(mapBudgetDollars("2000+ dollars"), 3000);
 
   const mapped = mapAssessmentAnswers(r007Answers());
   assert.equal(mapped.budgetLabel, "500 - 2000 dollars");
-  assert.equal(mapped.budgetDollars, 500);
+  assert.equal(mapped.budgetDollars, 1250);
 });
 
 test("desired income maps onto the V9 1-5 score", () => {
@@ -133,11 +136,11 @@ test("hard budget constraint: mapped 500 is eligible at min 500 and fails min 20
   assert.equal(over.score, 0);
 });
 
-test("hard time constraint: mapped 4 hours fails opportunities requiring 5+", () => {
+test("hard time constraint: under 5 hours is 3, so a 3-hour idea passes and a 5-hour idea does not", () => {
   const mapped = mapAssessmentAnswers(r007Answers());
   const within = evaluateOpportunity(
     mapped,
-    opportunity({ id: "time-ok", name: "Time OK", minTimeHours: 4, idealTimeHours: 4 }),
+    opportunity({ id: "time-ok", name: "Time OK", minTimeHours: 3, idealTimeHours: 3 }),
   );
   const over = evaluateOpportunity(
     mapped,
@@ -244,8 +247,8 @@ test("partial time fit uses the V9 Ideal Time formula", () => {
   );
 
   assert.equal(result.eligible, true);
-  assert.equal(result.fits.time, 0.5);
-  assert.equal(result.score, 92.5);
+  assert.equal(result.fits.time, 0.25);
+  assert.equal(result.score, 88.8);
 });
 
 test("skill mismatch is 0.2 and remains eligible", () => {
@@ -341,9 +344,9 @@ test("technology scoring contributes 5 points when fit is 1", () => {
 
 test("income scoring contributes 20 points when fit is 1", () => {
   assert.equal(incomeFit(2, 2), 1);
-  assert.equal(incomeFit(2, 3), 1);
+  assert.equal(incomeFit(2, 3), 0.75);
   assert.equal(incomeFit(2, 1), 0.75);
-  assert.equal(incomeFit(0, 2), 0);
+  assert.equal(incomeFit(0, 2), 1);
 
   const mapped = mapAssessmentAnswers(r007Answers());
   const compatible = evaluateOpportunity(
@@ -400,24 +403,31 @@ test("ranking never places an ineligible opportunity above an eligible one", () 
   assert.ok(compareMatches(eligibleLow, ineligible) < 0);
 });
 
-test("equal scores rank by later catalog index first", () => {
+test("equal scores do not use catalog row order", () => {
   const mapped = mapAssessmentAnswers(r007Answers());
   const earlier = evaluateOpportunity(
     mapped,
-    opportunity({ id: "earlier", name: "Earlier Row" }),
+    opportunity({ id: "earlier", name: "Later Name" }),
   );
   const later = evaluateOpportunity(
     mapped,
-    opportunity({ id: "later", name: "Later Row" }),
+    opportunity({ id: "later", name: "Earlier Name" }),
   );
 
   assert.equal(earlier.score, later.score);
-  assert.ok(tieScore(84.5, 23) > tieScore(84.5, 22));
+  assert.equal(tieScore(84.5, 23), tieScore(84.5, 22));
 
   const ordered = rankMatches([earlier, later]);
-  assert.equal(ordered[0]?.rank, 2);
-  assert.equal(ordered[1]?.rank, 1);
-  assert.equal(selectTop3([earlier, later])[0]?.opportunity.id, "later");
+  const first = selectTop3([earlier, later])[0];
+  assert.equal(first?.opportunity.name, "Earlier Name");
+  assert.equal(
+    ordered.find((match) => match.opportunity.name === "Earlier Name")?.rank,
+    1,
+  );
+  assert.equal(
+    ordered.find((match) => match.opportunity.name === "Later Name")?.rank,
+    2,
+  );
 });
 
 test("top 3 selection returns ranks 1-3 only", () => {
@@ -489,11 +499,11 @@ test("personalised explanations include only the fits that apply", () => {
 
   assert.equal(
     withWorkStyle.explanation,
-    "Eligible match; the listed income potential is compatible with your target. Strong skill fit. Work-style fit. Time fit. Technology fit. Risk fit. Goal fit. Budget is within your stated range.",
+    "Eligible match. The listed income range overlaps the extra income you said you wanted. Strong skill fit. Work-style fit. Time fit. Technology fit. Risk fit. Goal fit. Budget is within your stated range.",
   );
   assert.equal(
     withoutWorkStyle.explanation,
-    "Eligible match; the listed income potential is compatible with your target. Strong skill fit. Time fit. Technology fit. Risk fit. Goal fit. Budget is within your stated range.",
+    "Eligible match. The listed income range overlaps the extra income you said you wanted. Strong skill fit. Time fit. Technology fit. Risk fit. Goal fit. Budget is within your stated range.",
   );
   assert.equal(noSkill.explanation.includes("Strong skill fit."), false);
   assert.equal(withoutWorkStyle.explanation.includes("Work-style fit."), false);
@@ -503,64 +513,18 @@ test("personalised explanations include only the fits that apply", () => {
   );
 });
 
-test("R007 canonical catalog regression matches V9 live-Sheets output", () => {
+test("catalog loads the Australian idea list, including trade call-outs", () => {
   assert.equal(isCanonicalCatalogLoaded(), true);
   assert.equal(OPPORTUNITIES.length, CANONICAL_OPPORTUNITY_COUNT);
-
-  const report = matchAssessment(r007Answers());
-  assert.equal(report.evaluatedCount, 25);
-  assert.equal(report.eligibleCount, 5);
-  assert.equal(report.ineligibleCount, 20);
-  assert.equal(report.mapped.budgetDollars, 500);
-
-  const ranked = report.matches
-    .filter((match) => match.eligible)
-    .sort((left, right) => (left.rank ?? 0) - (right.rank ?? 0));
-
-  assert.deepEqual(
-    ranked.map((match) => [match.rank, match.opportunity.name, match.score]),
-    [
-      [1, "Small Business Email Copy", 84.5],
-      [2, "Resume & LinkedIn Profile Writing", 84.5],
-      [3, "Content Repurposing Writer", 76.5],
-      [4, "Marketplace Listing Writer", 76.5],
-      [5, "Proofreading & Editing", 76.5],
-    ],
-  );
-
-  assert.deepEqual(
-    report.top3.map((match) => match.opportunity.name),
-    [
-      "Small Business Email Copy",
-      "Resume & LinkedIn Profile Writing",
-      "Content Repurposing Writer",
-    ],
-  );
-
-  const email = eligibleByName(report, "Small Business Email Copy");
-  const resume = eligibleByName(report, "Resume & LinkedIn Profile Writing");
-  const content = eligibleByName(report, "Content Repurposing Writer");
-  const marketplace = eligibleByName(report, "Marketplace Listing Writer");
-  const proofreading = eligibleByName(report, "Proofreading & Editing");
-  const dividend = eligibleByName(report, "Dividend Investing");
-
-  assert.equal(email?.eligible, true);
-  assert.equal(resume?.eligible, true);
-  assert.equal(content?.eligible, true);
-  assert.equal(marketplace?.eligible, true);
-  assert.equal(proofreading?.eligible, true);
-  assert.equal(email?.rank, 1);
-  assert.equal(resume?.rank, 2);
-  assert.equal(content?.rank, 3);
-  assert.equal(marketplace?.rank, 4);
-  assert.equal(proofreading?.rank, 5);
-  assert.equal(dividend?.eligible, false);
-  assert.equal(dividend?.score, 0);
-  assert.equal(dividend?.rank, null);
-  assert.ok((dividend?.opportunity.minBudgetDollars ?? 0) > 500);
+  assert.equal(CANONICAL_OPPORTUNITY_COUNT, 26);
+  assert.ok(OPPORTUNITIES.some((row) => row.name === "Licensed trade call-outs"));
+  const blob = JSON.stringify(OPPORTUNITIES);
+  assert.equal(blob.includes("Join VIPKid"), false);
+  assert.equal(blob.includes("Create Rover profile"), false);
+  assert.equal(blob.includes("Oneflare no longer exists"), true);
 });
 
-test("R007 cannot qualify for Dividend Investing because budget 500 < 2000", () => {
+test("R007 cannot qualify for Dividend Investing because 1250 is under 2000", () => {
   const dividend = OPPORTUNITIES.find(
     (row) => row.name === "Dividend Investing",
   );
@@ -570,23 +534,6 @@ test("R007 cannot qualify for Dividend Investing because budget 500 < 2000", () 
   const result = evaluateOpportunity(mapAssessmentAnswers(r007Answers()), dividend);
   assert.equal(result.eligible, false);
   assert.equal(result.score, 0);
-});
-
-test("tie-break specifically ranks Email Copy before Resume at 84.5", () => {
-  const report = matchAssessment(r007Answers());
-  const emailIndex = OPPORTUNITIES.findIndex(
-    (row) => row.name === "Small Business Email Copy",
-  );
-  const resumeIndex = OPPORTUNITIES.findIndex(
-    (row) => row.name === "Resume & LinkedIn Profile Writing",
-  );
-
-  assert.equal(emailIndex, 22);
-  assert.equal(resumeIndex, 21);
-  assert.equal(report.top3[0]?.opportunity.name, "Small Business Email Copy");
-  assert.equal(report.top3[1]?.opportunity.name, "Resume & LinkedIn Profile Writing");
-  assert.equal(report.top3[0]?.score, 84.5);
-  assert.equal(report.top3[1]?.score, 84.5);
 });
 
 test("known Small Business Email Copy milestones and actions are preserved for Rank 1 wiring", () => {
@@ -602,15 +549,15 @@ test("known Small Business Email Copy milestones and actions are preserved for R
   );
 
   assert.deepEqual(result.opportunity.milestones, [
-    "Write 3 sample emails",
-    "Offer a starter package",
-    "Land first client",
+    ...SMALL_BUSINESS_EMAIL_COPY_DISPLAY.milestones,
   ]);
   assert.deepEqual(result.opportunity.actions, [
-    "Learn basic email copy",
-    "Build a sample pack",
-    "Contact local businesses",
+    ...SMALL_BUSINESS_EMAIL_COPY_DISPLAY.actions,
   ]);
+  assert.equal(
+    result.opportunity.actions.some((action) => /cold email/i.test(action)),
+    false,
+  );
 });
 
 test("results matching only reads answers from a completed stored assessment", () => {

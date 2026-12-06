@@ -58,5 +58,15 @@ export function opportunityIdealTimeHours(opportunity: Opportunity): number {
 
 export function opportunityIncomeScore(opportunity: Opportunity): number {
   const key = `${opportunity.incomePotentialMin}:${opportunity.incomePotentialMax}`;
-  return INCOME_BAND_SCORES[key] ?? 0;
+  const listed = INCOME_BAND_SCORES[key];
+  if (listed !== undefined) {
+    return listed;
+  }
+  const mid =
+    (opportunity.incomePotentialMin + opportunity.incomePotentialMax) / 2;
+  if (mid < 500) return 1;
+  if (mid <= 1000) return 2;
+  if (mid <= 2500) return 3;
+  if (mid < 5000) return 4;
+  return 5;
 }

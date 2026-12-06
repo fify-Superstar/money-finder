@@ -1,5 +1,7 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
-import { exampleMatches } from "@/lib/marketing/exampleMap";
+import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
+import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
+import { business, filled, publishedTestimonials } from "@/lib/site/business";
 import { Container } from "@/components/layout/Container";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
 import { ReferralCapture } from "@/components/share/ReferralCapture";
@@ -30,7 +32,7 @@ const faqs = [
   {
     question: "What do I receive?",
     answer:
-      "A personalised Money Map with your strongest matches, scores, explanations, first actions, and milestones. It is generated from the answers you give in that session.",
+      "A personalised Money Map with your strongest matches, scores, explanations, first actions, and milestones. It is generated from your answers and saved in this browser for that paid checkout. Closing the tab does not delete it. It is not emailed, and another device will not have it.",
   },
   {
     question: "Is this financial advice?",
@@ -65,6 +67,16 @@ export function HomePage({
   premiumHref,
   paymentLinked,
 }: HomePageProps) {
+  const extraFaqs = [
+    filled(business.refundPolicy)
+      ? {
+          question: "What is your refund policy?",
+          answer: business.refundPolicy.trim(),
+        }
+      : null,
+  ].filter((item): item is { question: string; answer: string } => item !== null);
+  const testimonials = publishedTestimonials();
+  const visibleFaqs = [...faqs, ...extraFaqs];
   return (
     <div className="premium-home">
       <ReferralCapture />
@@ -119,7 +131,7 @@ export function HomePage({
                 </span>
               </div>
               <div className="my-5 flex flex-wrap gap-2">
-                {["Writing skills", "Under 5 hrs / week", "A$100 budget"].map(
+                {["Writing skills", "Under 5 hrs / week", "A$100–$500 budget"].map(
                   (x) => (
                     <span
                       key={x}
@@ -273,8 +285,9 @@ export function HomePage({
             </h2>
             <p className="mt-5 text-muted leading-relaxed">
               See how one fictional profile becomes a ranked plan. Alex has
-              writing skills, under five hours a week, an A$100 starting budget
-              and a preference for project-based work.
+              writing skills, under five hours a week, a budget of A$100–$500,
+              and is happy mixing time with people and time alone. Those are
+              answers the quiz actually offers.
             </p>
             <div className="mt-7 flex flex-wrap gap-2">
               {[
@@ -293,12 +306,12 @@ export function HomePage({
             </div>
           </div>
           <div className="space-y-4">
-            {exampleMatches.map((match) => (
+            {exampleMap.matches.map((match) => (
               <article key={match.rank} className="premium-panel">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="premium-eyebrow">RANK 0{match.rank}</p>
-                    <h3 className="mt-2 text-xl">{match.opportunity.name}</h3>
+                    <h3 className="mt-2 text-xl">{match.name}</h3>
                   </div>
                   <p className="shrink-0 text-2xl text-mint-glow">
                     {match.score}
@@ -306,26 +319,31 @@ export function HomePage({
                   </p>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-muted">
-                  {match.fits.skill === 1
-                    ? "Uses Alex’s writing skills. "
-                    : "Builds on content work. "}
-                  Meets this sample’s time, budget and risk constraints.
+                  {match.explanation}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  {match.rateNote}
                 </p>
                 {match.rank === 1 && (
                   <div className="mt-5 border-t border-line pt-4">
                     <p className="text-xs uppercase tracking-widest text-mint-glow">
-                      Alex’s example first actions
+                      Alex’s example first week
                     </p>
                     <ul className="mt-3 space-y-2 text-sm text-muted">
-                      {match.opportunity.actions.map((action) => (
-                        <li key={action} className="flex gap-3">
+                      {match.actions.map((action) => (
+                        <li key={action.label} className="flex gap-3">
                           <span aria-hidden="true" className="text-mint">
                             ↗
                           </span>
-                          {action}
+                          {action.label}
                         </li>
                       ))}
                     </ul>
+                    {match.avoidNotes[0] ? (
+                      <p className="mt-3 text-sm leading-relaxed text-muted">
+                        {match.avoidNotes[0]}
+                      </p>
+                    ) : null}
                   </div>
                 )}
               </article>
@@ -354,6 +372,23 @@ export function HomePage({
           />
         </Container>
       </section>
+      {testimonials.length > 0 ? (
+        <section aria-labelledby="customer-words">
+          <Container className="py-16 sm:py-20">
+            <h2 id="customer-words" className="premium-heading">
+              From buyers
+            </h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {testimonials.map((item) => (
+                <blockquote key={`${item.name}-${item.quote}`} className="premium-panel">
+                  <p className="leading-relaxed">{item.quote}</p>
+                  <footer className="mt-4 text-sm text-muted">{item.name}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </Container>
+        </section>
+      ) : null}
       <section id="faq" className="border-y border-line bg-cream">
         <Container className="grid gap-10 py-16 sm:py-20 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
@@ -370,8 +405,16 @@ export function HomePage({
             </p>
           </div>
           <div className="divide-y divide-line border-y border-line">
-            {faqs.map((item) => (
-              <details key={item.question} className="group">
+            {visibleFaqs.map((item) => (
+              <details
+                key={item.question}
+                id={
+                  item.question === "What is your refund policy?"
+                    ? "refund"
+                    : undefined
+                }
+                className="group"
+              >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <span
@@ -410,6 +453,7 @@ export function HomePage({
                 Get my Money Map — A$47 ↗
               </Button>
             </PaymentClickTracker>
+            <MoneyBackPromise className="mt-4 text-sm text-muted" />
           </div>
           <p className="mt-5 text-xs text-muted">
             One-time payment · Ranked fits, not a promise of income.
@@ -423,6 +467,7 @@ export function HomePage({
         <div>
           <p className="text-sm font-medium">Your personalised Top 3</p>
           <p className="mt-1 text-xs text-muted">A$47 once · no subscription</p>
+          <MoneyBackPromise className="mt-1 text-xs" />
         </div>
         <PaymentClickTracker tier="standard" location="mobile_purchase_bar">
           <Button href={standardHref} size="sm">

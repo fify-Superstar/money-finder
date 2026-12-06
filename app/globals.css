@@ -287,3 +287,26 @@ footer {
     box-shadow: 0 8px 35px #0008;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .no-print,
+  #share-money-finder,
+  .mobile-purchase-bar {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .print-surface,
+  .print-surface * {
+    color: #111 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+}
