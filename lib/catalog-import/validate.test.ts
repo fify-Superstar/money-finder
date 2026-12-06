@@ -46,25 +46,25 @@ function shapeRow(index: number, numbers: "finite" | "nan"): Record<string, unkn
   };
 }
 
-test("production catalog is the loaded 25-row V9 database", () => {
+test("production catalog matches the canonical opportunity count", () => {
   assert.equal(OPPORTUNITIES.length, CANONICAL_OPPORTUNITY_COUNT);
 
   const result = validateCanonicalCatalog(OPPORTUNITIES);
   assert.equal(result.ok, true);
-  assert.equal(result.expectedCount, 25);
-  assert.equal(result.opportunityCount, 25);
+  assert.equal(result.expectedCount, CANONICAL_OPPORTUNITY_COUNT);
+  assert.equal(result.opportunityCount, CANONICAL_OPPORTUNITY_COUNT);
   assert.equal(result.issues.length, 0);
 });
 
-test("a supplied catalog must contain exactly 25 opportunities", () => {
-  const twentyFour = Array.from({ length: 24 }, (_, index) =>
+test("a supplied catalog must contain the canonical number of opportunities", () => {
+  const short = Array.from({ length: CANONICAL_OPPORTUNITY_COUNT - 1 }, (_, index) =>
     shapeRow(index, "finite"),
   );
-  const result = validateCanonicalCatalog(twentyFour);
+  const result = validateCanonicalCatalog(short);
 
   assert.equal(result.ok, false);
-  assert.equal(result.opportunityCount, 24);
-  assert.equal(result.expectedCount, 25);
+  assert.equal(result.opportunityCount, CANONICAL_OPPORTUNITY_COUNT - 1);
+  assert.equal(result.expectedCount, CANONICAL_OPPORTUNITY_COUNT);
 });
 
 test("every required field must be present on each opportunity", () => {
@@ -84,7 +84,7 @@ test("every required field must be present on each opportunity", () => {
     "actions",
   ]);
 
-  const rows = Array.from({ length: 25 }, (_, index) =>
+  const rows = Array.from({ length: CANONICAL_OPPORTUNITY_COUNT }, (_, index) =>
     shapeRow(index, "finite"),
   );
   const { minTimeHours: _dropped, ...incomplete } = rows[0] ?? {};
@@ -101,7 +101,9 @@ test("every required field must be present on each opportunity", () => {
 });
 
 test("NaN numeric fields are rejected as missing canonical numbers", () => {
-  const rows = Array.from({ length: 25 }, (_, index) => shapeRow(index, "nan"));
+  const rows = Array.from({ length: CANONICAL_OPPORTUNITY_COUNT }, (_, index) =>
+    shapeRow(index, "nan"),
+  );
   const result = validateCanonicalCatalog(rows);
 
   assert.equal(result.ok, false);
@@ -111,13 +113,13 @@ test("NaN numeric fields are rejected as missing canonical numbers", () => {
   );
 });
 
-test("a supplied 25-row catalog with every required field present passes import validation", () => {
-  const rows = Array.from({ length: 25 }, (_, index) =>
+test("a supplied catalog with every required field present passes import validation", () => {
+  const rows = Array.from({ length: CANONICAL_OPPORTUNITY_COUNT }, (_, index) =>
     shapeRow(index, "finite"),
   );
   const result = validateCanonicalCatalog(rows);
 
-  assert.equal(result.opportunityCount, 25);
+  assert.equal(result.opportunityCount, CANONICAL_OPPORTUNITY_COUNT);
   assert.equal(result.ok, true);
   assert.equal(rows[0]?.name, "Small Business Email Copy");
   assert.deepEqual(rows[0]?.milestones, [

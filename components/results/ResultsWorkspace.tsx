@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { MoneyMapView } from "@/components/results/MoneyMapView";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { LoadingState } from "@/components/ui/LoadingState";
 import {
   ASSESSMENT_RETAKE_HREF,
@@ -13,7 +14,7 @@ import { isCanonicalCatalogLoaded } from "@/lib/matching/catalog";
 import {
   answersForMatching,
   buildMoneyMapInsight,
-  matchAssessment,
+  matchAssessmentSafely,
 } from "@/lib/matching/match";
 import { moneyMapFromMatchReport } from "@/lib/results/fromMatchReport";
 import type { MatchReport } from "@/lib/matching/types";
@@ -22,6 +23,7 @@ type ResultsView =
   | { status: "loading" }
   | { status: "missing" }
   | { status: "catalog-missing"; firstName: string }
+  | { status: "error"; firstName: string }
   | { status: "ready"; report: MatchReport; insight: string };
 
 export function ResultsWorkspace() {
@@ -44,7 +46,15 @@ export function ResultsWorkspace() {
       return;
     }
 
-    const report = matchAssessment(answers);
+    const matched = matchAssessmentSafely(answers);
+    if (!matched.ok) {
+      setView({
+        status: "error",
+        firstName: answers.firstName.trim() || "there",
+      });
+      return;
+    }
+    const report = matched.report;
     const rank1 = report.top3[0];
     setView({
       status: "ready",
@@ -67,6 +77,20 @@ export function ResultsWorkspace() {
         action={
           <Button href="/assessment" variant="secondary">
             Go to assessment
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (view.status === "error") {
+    return (
+      <ErrorState
+        title={`We could not build your Money Map, ${view.firstName}`}
+        message="Your answers are still on this device. Review them and submit again. Nothing was emailed."
+        action={
+          <Button href="/assessment" variant="secondary">
+            Review assessment
           </Button>
         }
       />

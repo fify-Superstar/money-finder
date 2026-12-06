@@ -113,6 +113,30 @@ function BuildTowardList({
   );
 }
 
+function Guidance({ match }: { match: MoneyMapMatch }) {
+  return (
+    <div className="space-y-4">
+      <p className="leading-relaxed text-muted">{match.rateNote}</p>
+      <p className="leading-relaxed text-muted">{match.startupNote}</p>
+      <p className="leading-relaxed">{match.platformNote}</p>
+      {match.avoidNotes.length > 0 ? (
+        <div>
+          <h3 className="text-sm font-medium uppercase tracking-[0.16em] text-muted">
+            Avoid this
+          </h3>
+          <ul className="mt-2 space-y-2">
+            {match.avoidNotes.map((note) => (
+              <li key={note} className="leading-relaxed text-muted">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function Rank1Hero({
   match,
   firstName,
@@ -178,6 +202,8 @@ function Rank1Hero({
         </p>
       </div>
 
+      <Guidance match={match} />
+
       <div className="grid gap-6 lg:grid-cols-2">
         <ThisWeekList
           headingId={`${match.id}-actions`}
@@ -228,6 +254,7 @@ function SecondaryMatch({ match }: { match: MoneyMapMatch }) {
           {customerFacingExplanation(match.explanation)}
         </p>
       </div>
+      <Guidance match={match} />
       <div className="grid gap-5 sm:grid-cols-2">
         <ThisWeekList headingId={`${match.id}-actions`} items={match.actions} />
         <BuildTowardList
@@ -256,6 +283,7 @@ export function MoneyMapView({ map }: MoneyMapViewProps) {
 
   return (
     <div className="min-w-0 space-y-8">
+      <p className="leading-relaxed text-muted">{map.situation}</p>
       <Rank1Hero match={rank1} firstName={map.firstName} />
 
       <p className="text-sm leading-relaxed text-muted">

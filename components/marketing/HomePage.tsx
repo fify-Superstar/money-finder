@@ -1,5 +1,5 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
-import { exampleMatches } from "@/lib/marketing/exampleMap";
+import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
 import { Container } from "@/components/layout/Container";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
 import { ReferralCapture } from "@/components/share/ReferralCapture";
@@ -119,7 +119,7 @@ export function HomePage({
                 </span>
               </div>
               <div className="my-5 flex flex-wrap gap-2">
-                {["Writing skills", "Under 5 hrs / week", "A$100 budget"].map(
+                {["Writing skills", "Under 5 hrs / week", "A$100–$500 budget"].map(
                   (x) => (
                     <span
                       key={x}
@@ -273,8 +273,9 @@ export function HomePage({
             </h2>
             <p className="mt-5 text-muted leading-relaxed">
               See how one fictional profile becomes a ranked plan. Alex has
-              writing skills, under five hours a week, an A$100 starting budget
-              and a preference for project-based work.
+              writing skills, under five hours a week, a budget of A$100–$500,
+              and is happy mixing time with people and time alone. Those are
+              answers the quiz actually offers.
             </p>
             <div className="mt-7 flex flex-wrap gap-2">
               {[
@@ -293,12 +294,12 @@ export function HomePage({
             </div>
           </div>
           <div className="space-y-4">
-            {exampleMatches.map((match) => (
+            {exampleMap.matches.map((match) => (
               <article key={match.rank} className="premium-panel">
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="premium-eyebrow">RANK 0{match.rank}</p>
-                    <h3 className="mt-2 text-xl">{match.opportunity.name}</h3>
+                    <h3 className="mt-2 text-xl">{match.name}</h3>
                   </div>
                   <p className="shrink-0 text-2xl text-mint-glow">
                     {match.score}
@@ -306,26 +307,31 @@ export function HomePage({
                   </p>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-muted">
-                  {match.fits.skill === 1
-                    ? "Uses Alex’s writing skills. "
-                    : "Builds on content work. "}
-                  Meets this sample’s time, budget and risk constraints.
+                  {match.explanation}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  {match.rateNote}
                 </p>
                 {match.rank === 1 && (
                   <div className="mt-5 border-t border-line pt-4">
                     <p className="text-xs uppercase tracking-widest text-mint-glow">
-                      Alex’s example first actions
+                      Alex’s example first week
                     </p>
                     <ul className="mt-3 space-y-2 text-sm text-muted">
-                      {match.opportunity.actions.map((action) => (
-                        <li key={action} className="flex gap-3">
+                      {match.actions.map((action) => (
+                        <li key={action.label} className="flex gap-3">
                           <span aria-hidden="true" className="text-mint">
                             ↗
                           </span>
-                          {action}
+                          {action.label}
                         </li>
                       ))}
                     </ul>
+                    {match.avoidNotes[0] ? (
+                      <p className="mt-3 text-sm leading-relaxed text-muted">
+                        {match.avoidNotes[0]}
+                      </p>
+                    ) : null}
                   </div>
                 )}
               </article>
