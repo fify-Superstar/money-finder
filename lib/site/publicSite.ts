@@ -1,3 +1,4 @@
+import { sideIncomeGuides } from "../marketing/sideIncomeGuides.ts";
 import { sideIncomePersonas } from "../marketing/sideIncomePersonas.ts";
 import { business, filled } from "./business.ts";
 
@@ -9,7 +10,8 @@ export type PublicPage = {
     | "/privacy"
     | "/terms"
     | "/about"
-    | (typeof sideIncomePersonas)[number]["path"];
+    | (typeof sideIncomePersonas)[number]["path"]
+    | (typeof sideIncomeGuides)[number]["path"];
   changeFrequency: "monthly" | "yearly";
   priority: number;
 };
@@ -22,6 +24,13 @@ export function publicPages(): PublicPage[] {
   for (const persona of sideIncomePersonas) {
     pages.push({
       path: persona.path,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    });
+  }
+  for (const guide of sideIncomeGuides) {
+    pages.push({
+      path: guide.path,
       changeFrequency: "monthly",
       priority: 0.8,
     });

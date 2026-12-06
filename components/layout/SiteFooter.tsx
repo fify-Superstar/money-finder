@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
+import { sideIncomeGuides } from "@/lib/marketing/sideIncomeGuides";
 import { sideIncomePersonas } from "@/lib/marketing/sideIncomePersonas";
 import { business, filled, operatorLine } from "@/lib/site/business";
 
@@ -55,6 +56,23 @@ export function SiteFooter({
                     className="inline-flex min-h-11 items-center hover:text-ink"
                   >
                     {persona.audienceLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Side income guides">
+            <p className="text-xs font-medium uppercase tracking-[0.16em]">
+              Side income
+            </p>
+            <ul className="mt-1 flex flex-col">
+              {sideIncomeGuides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link
+                    href={guide.path}
+                    className="inline-flex min-h-11 items-center hover:text-ink"
+                  >
+                    {guide.navLabel}
                   </Link>
                 </li>
               ))}

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SideIncomeGuidePage } from "@/components/marketing/SideIncomeGuidePage";
 import { SideIncomePage } from "@/components/marketing/SideIncomePage";
+import {
+  sideIncomeGuideBySlug,
+  sideIncomeGuides,
+} from "@/lib/marketing/sideIncomeGuides";
 import {
   sideIncomePersonaBySlug,
   sideIncomePersonas,
@@ -10,7 +15,37 @@ import { absoluteSiteUrl } from "@/lib/site/publicSite";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return sideIncomePersonas.map((persona) => ({ slug: persona.slug }));
+  return [
+    ...sideIncomePersonas.map((persona) => ({ slug: persona.slug })),
+    ...sideIncomeGuides.map((guide) => ({ slug: guide.slug })),
+  ];
+}
+
+function indexedMetadata(
+  title: string,
+  description: string,
+  path: string,
+): Metadata {
+  const url = absoluteSiteUrl(path);
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description,
+      url,
+      locale: "en_AU",
+      type: "website",
+      siteName: "Money Finder",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    robots: { index: true, follow: true },
+  };
 }
 
 export async function generateMetadata({
@@ -20,41 +55,33 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const persona = sideIncomePersonaBySlug(slug);
-  if (!persona) {
-    return { title: "Money Finder" };
+  if (persona) {
+    return indexedMetadata(
+      persona.metaTitle,
+      persona.metaDescription,
+      persona.path,
+    );
   }
-
-  const url = absoluteSiteUrl(persona.path);
-  return {
-    title: persona.metaTitle,
-    description: persona.metaDescription,
-    alternates: { canonical: url },
-    openGraph: {
-      title: persona.metaTitle,
-      description: persona.metaDescription,
-      url,
-      locale: "en_AU",
-      type: "website",
-      siteName: "Money Finder",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: persona.metaTitle,
-      description: persona.metaDescription,
-    },
-    robots: { index: true, follow: true },
-  };
+  const guide = sideIncomeGuideBySlug(slug);
+  if (guide) {
+    return indexedMetadata(guide.metaTitle, guide.metaDescription, guide.path);
+  }
+  return { title: "Money Finder" };
 }
 
-export default async function SideIncomePersonaRoute({
+export default async function SideIncomeRoute({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
   const persona = sideIncomePersonaBySlug(slug);
-  if (!persona) {
-    notFound();
+  if (persona) {
+    return <SideIncomePage persona={persona} />;
   }
-  return <SideIncomePage persona={persona} />;
+  const guide = sideIncomeGuideBySlug(slug);
+  if (guide) {
+    return <SideIncomeGuidePage guide={guide} />;
+  }
+  notFound();
 }
