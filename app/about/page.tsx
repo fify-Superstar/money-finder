@@ -5,9 +5,12 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { business, filled } from "@/lib/site/business";
 import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
+const CLOSING = "Ready to see what fits? Get your Money Map.";
+
 export const metadata: Metadata = {
-  title: "About — Money Finder",
-  description: "Who publishes Money Finder.",
+  title: "About Money Finder",
+  description:
+    "What could you earn on the side if you had a clearer picture of what actually fits your life?",
   alternates: filled(business.about)
     ? { canonical: `${SITE_ORIGIN}/about` }
     : undefined,
@@ -36,32 +39,24 @@ export default function AboutPage() {
     notFound();
   }
 
+  const paragraphs = business.about.trim().split(/\n{2,}/);
+  const closing = paragraphs.find((paragraph) => paragraph === CLOSING);
+  const body = paragraphs.filter((paragraph) => paragraph !== CLOSING);
+
   return (
     <Container className="py-12 sm:py-16">
-      <PageHeader
-        eyebrow="Money Finder"
-        title={filled(business.legalName) ? business.legalName.trim() : "About"}
-        description="Published by the operator of this site."
-      />
+      <PageHeader title="About Money Finder" />
       <div className="max-w-2xl space-y-4 leading-relaxed text-muted">
-        {business.about
-          .trim()
-          .split(/\n{2,}/)
-          .map((paragraph) => (
-            <p key={paragraph}>{linkEmail(paragraph)}</p>
-          ))}
-        {filled(business.abn) && !business.about.includes(business.abn.trim()) ? (
-          <p>ABN {business.abn.trim()}</p>
-        ) : null}
-        {filled(business.contactEmail) &&
-        !business.about.includes(business.contactEmail.trim()) ? (
+        {body.map((paragraph) => (
+          <p key={paragraph}>{linkEmail(paragraph)}</p>
+        ))}
+        {closing ? (
           <p>
-            <a
-              className="underline hover:text-ink"
-              href={`mailto:${business.contactEmail.trim()}`}
-            >
-              {business.contactEmail.trim()}
+            Ready to see what fits?{" "}
+            <a className="underline hover:text-ink" href="/#pricing">
+              Get your Money Map
             </a>
+            .
           </p>
         ) : null}
       </div>

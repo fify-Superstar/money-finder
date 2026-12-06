@@ -5,9 +5,10 @@ import { siteJsonLd } from "./jsonLd.ts";
 import { publicPages, SITE_ORIGIN } from "./publicSite.ts";
 
 test("public pages include About once it is written and omit paid routes", () => {
-  assert.match(business.about, /Wafa Abdalla/);
-  assert.match(business.about, /Melbourne/);
-  assert.match(business.about, /does not promise income/);
+  assert.match(business.about, /practical first week sized to your time and budget/);
+  assert.match(business.about, /what to avoid based on what you told us/);
+  assert.match(business.about, /There are no income promises/);
+  assert.match(business.about, /Get your Money Map/);
   assert.equal(business.abn, "94 203 108 486");
   assert.equal(business.legalName, "Wafa Abdalla");
   assert.equal(business.operatorKind, "sole trader");

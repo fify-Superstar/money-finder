@@ -31,11 +31,17 @@ export const business: BusinessDetails = {
   contactEmail: "moneyfinderapp@gmail.com",
   refundPolicy:
     "If your Money Map doesn't fit your situation, email moneyfinderapp@gmail.com within 14 days of purchase and we'll refund you in full. No forms, no hoops. This is on top of your rights under Australian Consumer Law, which this policy doesn't limit.",
-  about: `I made Money Finder. I'm Wafa Abdalla, a sole trader based in Melbourne (ABN 94 203 108 486).
+  about: `Money Finder started with a simple question: what could you earn on the side if you had a clearer picture of what actually fits your life?
 
-I built it to help Australians find a realistic side-income idea that fits their time, budget, skills, and the things they'd rather avoid. Every Money Map is generated from your answers. It does not promise income.
+When you're busy getting through the week, it's hard to sort real opportunities from the noise. Most side-hustle lists don't account for your hours, your budget or your skills. We built Money Finder to give you a place to pause, look at your situation and find an idea worth your time.
 
-If you have a question, email moneyfinderapp@gmail.com.`,
+Our 12-question assessment creates a personalised Money Map based on your answers. It shows your top three income ideas, why each one fits, and a practical first week sized to your time and budget, plus what to avoid based on what you told us.
+
+We believe exploring extra income should feel straightforward and free of hype. There are no income promises. You decide what you're ready to try.
+
+Money Finder is run by Wafa Abdalla, sole trader, Melbourne (ABN 94 203 108 486). Questions? Email moneyfinderapp@gmail.com.
+
+Ready to see what fits? Get your Money Map.`,
   testimonials: [],
 };
 
