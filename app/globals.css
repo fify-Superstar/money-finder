@@ -54,7 +54,8 @@ body {
 
 /* The marketing theme is scoped so assessment and payment screens retain their established UI. */
 .premium-home,
-.premium-shell {
+.premium-shell,
+.persona-page {
   --color-paper: #080f10;
   --color-cream: #0e191a;
   --color-ink: #f2f5ef;
@@ -66,19 +67,23 @@ body {
   color: var(--color-ink);
   background: var(--color-paper);
 }
-.premium-home {
+.premium-home,
+.persona-page {
   overflow: clip;
 }
 .premium-shell {
   background: #0b1314;
 }
 .premium-home a:focus-visible,
-.premium-home summary:focus-visible {
+.premium-home summary:focus-visible,
+.persona-page a:focus-visible,
+.persona-page summary:focus-visible {
   outline: 2px solid #95efc1;
   outline-offset: 5px;
 }
 .premium-home a.bg-moss,
-.premium-shell a.bg-moss {
+.premium-shell a.bg-moss,
+.persona-page a.bg-moss {
   color: #09261c;
   border-color: #95efc1;
   box-shadow: 0 8px 28px #58dba51a;
@@ -267,7 +272,7 @@ footer {
   .premium-home {
     padding-bottom: 24px;
   }
-  body:has(.premium-home) footer {
+  body:has(.mobile-purchase-bar) footer {
     padding-bottom: calc(100px + env(safe-area-inset-bottom));
   }
   .mobile-purchase-bar {

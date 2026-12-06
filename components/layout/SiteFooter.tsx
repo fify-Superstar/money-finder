@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
+import { sideIncomePersonas } from "@/lib/marketing/sideIncomePersonas";
 import { business, filled, operatorLine } from "@/lib/site/business";
 
 const footerLinks = [
@@ -17,7 +18,7 @@ export function SiteFooter({
   return (
     <footer className="border-t border-line/80">
       <Container className="flex flex-col gap-5 py-8 text-sm text-muted">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="font-medium text-ink">
               {paymentLinked
@@ -42,6 +43,23 @@ export function SiteFooter({
               </p>
             ) : null}
           </div>
+          <nav aria-label="Who it's for">
+            <p className="text-xs font-medium uppercase tracking-[0.16em]">
+              Who it&apos;s for
+            </p>
+            <ul className="mt-1 flex flex-col">
+              {sideIncomePersonas.map((persona) => (
+                <li key={persona.slug}>
+                  <Link
+                    href={persona.path}
+                    className="inline-flex min-h-11 items-center hover:text-ink"
+                  >
+                    {persona.audienceLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
               {filled(business.about) ? (

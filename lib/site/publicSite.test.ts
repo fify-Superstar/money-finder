@@ -19,7 +19,16 @@ test("public pages include About once it is written and omit paid routes", () =>
   assert.match(business.refundPolicy, /Australian Consumer Law/);
   assert.deepEqual(business.testimonials, []);
   const paths = publicPages().map((page) => page.path);
-  assert.deepEqual(paths, ["/", "/privacy", "/terms", "/about"]);
+  assert.deepEqual(paths, [
+    "/",
+    "/side-income/students",
+    "/side-income/parents",
+    "/side-income/office-workers",
+    "/side-income/tradies",
+    "/privacy",
+    "/terms",
+    "/about",
+  ]);
   assert.equal(paths.includes("/about"), true);
   assert.equal(paths.includes("/assessment"), false);
   assert.equal(paths.includes("/results"), false);
