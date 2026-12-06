@@ -29,8 +29,13 @@ export const business: BusinessDetails = {
   operatorKind: "sole trader",
   abn: "94 203 108 486",
   contactEmail: "moneyfinderapp@gmail.com",
-  refundPolicy: "",
-  about: "",
+  refundPolicy:
+    "If your Money Map doesn't fit your situation, email moneyfinderapp@gmail.com within 14 days of purchase and we'll refund you in full. No forms, no hoops. This is on top of your rights under Australian Consumer Law, which this policy doesn't limit.",
+  about: `I made Money Finder. I'm Wafa Abdalla, a sole trader based in Melbourne (ABN 94 203 108 486).
+
+I built it to help Australians find a realistic side-income idea that fits their time, budget, skills, and the things they'd rather avoid. Every Money Map is generated from your answers. It does not promise income.
+
+If you have a question, email moneyfinderapp@gmail.com.`,
   testimonials: [],
 };
 

@@ -16,6 +16,21 @@ export const metadata: Metadata = {
     : { index: false, follow: false },
 };
 
+function linkEmail(paragraph: string) {
+  const email = business.contactEmail.trim();
+  if (!email || !paragraph.includes(email)) return paragraph;
+  const [before, after] = paragraph.split(email);
+  return (
+    <>
+      {before}
+      <a className="underline hover:text-ink" href={`mailto:${email}`}>
+        {email}
+      </a>
+      {after}
+    </>
+  );
+}
+
 export default function AboutPage() {
   if (!filled(business.about)) {
     notFound();
@@ -33,10 +48,13 @@ export default function AboutPage() {
           .trim()
           .split(/\n{2,}/)
           .map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{linkEmail(paragraph)}</p>
           ))}
-        {filled(business.abn) ? <p>ABN {business.abn.trim()}</p> : null}
-        {filled(business.contactEmail) ? (
+        {filled(business.abn) && !business.about.includes(business.abn.trim()) ? (
+          <p>ABN {business.abn.trim()}</p>
+        ) : null}
+        {filled(business.contactEmail) &&
+        !business.about.includes(business.contactEmail.trim()) ? (
           <p>
             <a
               className="underline hover:text-ink"

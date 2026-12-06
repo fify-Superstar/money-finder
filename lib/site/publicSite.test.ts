@@ -4,17 +4,22 @@ import { business, operatorLine, operatorStatement } from "./business.ts";
 import { siteJsonLd } from "./jsonLd.ts";
 import { publicPages, SITE_ORIGIN } from "./publicSite.ts";
 
-test("public pages omit paid routes and an empty about page", () => {
-  assert.equal(business.about, "");
+test("public pages include About once it is written and omit paid routes", () => {
+  assert.match(business.about, /Wafa Abdalla/);
+  assert.match(business.about, /Melbourne/);
+  assert.match(business.about, /does not promise income/);
   assert.equal(business.abn, "94 203 108 486");
   assert.equal(business.legalName, "Wafa Abdalla");
   assert.equal(business.operatorKind, "sole trader");
   assert.equal(business.contactEmail, "moneyfinderapp@gmail.com");
-  assert.equal(business.refundPolicy, "");
+  assert.match(business.refundPolicy, /14 days/);
+  assert.match(business.refundPolicy, /refund you in full/);
+  assert.match(business.refundPolicy, /moneyfinderapp@gmail.com/);
+  assert.match(business.refundPolicy, /Australian Consumer Law/);
   assert.deepEqual(business.testimonials, []);
   const paths = publicPages().map((page) => page.path);
-  assert.deepEqual(paths, ["/", "/privacy", "/terms"]);
-  assert.equal(paths.includes("/about"), false);
+  assert.deepEqual(paths, ["/", "/privacy", "/terms", "/about"]);
+  assert.equal(paths.includes("/about"), true);
   assert.equal(paths.includes("/assessment"), false);
   assert.equal(paths.includes("/results"), false);
   assert.equal(operatorLine(), "Wafa Abdalla, sole trader");

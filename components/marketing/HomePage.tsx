@@ -1,5 +1,6 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
 import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
+import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { business, filled, publishedTestimonials } from "@/lib/site/business";
 import { Container } from "@/components/layout/Container";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
@@ -405,7 +406,15 @@ export function HomePage({
           </div>
           <div className="divide-y divide-line border-y border-line">
             {visibleFaqs.map((item) => (
-              <details key={item.question} className="group">
+              <details
+                key={item.question}
+                id={
+                  item.question === "What is your refund policy?"
+                    ? "refund"
+                    : undefined
+                }
+                className="group"
+              >
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
                   {item.question}
                   <span
@@ -444,6 +453,7 @@ export function HomePage({
                 Get my Money Map — A$47 ↗
               </Button>
             </PaymentClickTracker>
+            <MoneyBackPromise className="mt-4 text-sm text-muted" />
           </div>
           <p className="mt-5 text-xs text-muted">
             One-time payment · Ranked fits, not a promise of income.
@@ -457,6 +467,7 @@ export function HomePage({
         <div>
           <p className="text-sm font-medium">Your personalised Top 3</p>
           <p className="mt-1 text-xs text-muted">A$47 once · no subscription</p>
+          <MoneyBackPromise className="mt-1 text-xs" />
         </div>
         <PaymentClickTracker tier="standard" location="mobile_purchase_bar">
           <Button href={standardHref} size="sm">

@@ -46,7 +46,7 @@ export default function TermsPage() {
           clearly labelled fictional example, not personal results.
         </p>
         {filled(business.refundPolicy) ? (
-          <section>
+          <section id="refunds">
             <h2 className="font-medium text-ink">Refunds</h2>
             <p className="mt-2">{business.refundPolicy.trim()}</p>
           </section>
