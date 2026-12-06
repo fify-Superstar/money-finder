@@ -76,6 +76,35 @@ test("unpaid, incomplete, wrong-price and unrelated checkouts reject a saved coo
     );
   }
 });
+test("a feedback tester checkout keeps the same returning access", async () => {
+  assert.equal(
+    await revalidatePaidAccess(
+      await cookie(),
+      {
+        retrieve: async () => ({
+          ...paid,
+          payment_status: "no_payment_required",
+          amount_total: 0,
+          currency: "aud",
+          discounts: [{ coupon: "39cS8kC8" }],
+          line_items: {
+            data: [
+              {
+                price: {
+                  id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
+                  product: "prod_VC9f5Sc2DPpwQ7",
+                },
+              },
+            ],
+          },
+        }),
+      },
+      env,
+      now,
+    ),
+    true,
+  );
+});
 test("old test-mode cookies cannot unlock production", async () => {
   let retrieved = false;
   assert.equal(

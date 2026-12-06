@@ -8,6 +8,7 @@ import {
   handleCheckoutSessionWebhook,
 } from "./checkoutWebhook.ts";
 import type { PurchaseLogRecord } from "../sheets/logPurchase.ts";
+import type { CheckoutSessionSnapshot } from "./verifySession.ts";
 
 const SECRET = "whsec_test_secret";
 
@@ -143,6 +144,131 @@ test("checkout webhook does not log unpaid or unknown-amount sessions", async ()
 
   assert.equal(unpaidResult.status, 200);
   assert.equal(unknownResult.status, 200);
+  assert.equal(calls, 0);
+});
+
+function testerSnapshot(
+  overrides: Partial<CheckoutSessionSnapshot> = {},
+): CheckoutSessionSnapshot {
+  return {
+    id: "cs_test_feedback47",
+    status: "complete",
+    payment_status: "no_payment_required",
+    amount_total: 0,
+    currency: "aud",
+    customer_email: "tester@example.test",
+    discounts: [{ coupon: "39cS8kC8" }],
+    line_items: {
+      has_more: false,
+      data: [
+        {
+          price: {
+            id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
+            product: "prod_VC9f5Sc2DPpwQ7",
+          },
+        },
+      ],
+    },
+    ...overrides,
+  };
+}
+
+test("checkout webhook logs a FEEDBACK47 redemption as tester/A$0 standard", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_test_feedback47",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "no_payment_required",
+    customer_email: "tester@example.test",
+    discounts: [
+      { coupon: "39cS8kC8", promotion_code: "promo_1UjiAhKGvlehLKyZ409RUHsp" },
+    ],
+  });
+  const logged: PurchaseLogRecord[] = [];
+  let retrieved = 0;
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    {
+      async retrieve() {
+        retrieved += 1;
+        return testerSnapshot();
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(retrieved, 1);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.productTier, "standard");
+  assert.equal(logged[0]?.productLabel, "tester/A$0");
+  assert.equal(logged[0]?.amountTotal, 0);
+  assert.equal(logged[0]?.currency, "aud");
+  assert.equal(logged[0]?.paymentStatus, "no_payment_required");
+  assert.equal(logged[0]?.email, "tester@example.test");
+  assert.notEqual(logged[0]?.productTier, "premium");
+});
+
+test("checkout webhook does not log other $0 coupons or a discount-free session", async () => {
+  const other = signedPayload({
+    id: "cs_test_comp100",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "no_payment_required",
+    discounts: [{ coupon: "COMP-100" }],
+  });
+  const none = signedPayload({
+    id: "cs_test_free",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "no_payment_required",
+  });
+  let calls = 0;
+  const log = async () => {
+    calls += 1;
+    return { ok: true as const };
+  };
+
+  const otherResult = await handleCheckoutSessionWebhook(
+    other.payload,
+    other.signature,
+    SECRET,
+    log,
+    undefined,
+    {
+      async retrieve() {
+        return testerSnapshot({ discounts: [{ coupon: "COMP-100" }] });
+      },
+    },
+  );
+  const noneResult = await handleCheckoutSessionWebhook(
+    none.payload,
+    none.signature,
+    SECRET,
+    log,
+    undefined,
+    {
+      async retrieve() {
+        return testerSnapshot({ discounts: null, line_items: { data: [] } });
+      },
+    },
+  );
+
+  assert.equal(otherResult.status, 200);
+  assert.equal(noneResult.status, 200);
   assert.equal(calls, 0);
 });
 
