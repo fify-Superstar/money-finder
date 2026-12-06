@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ShareMoneyMapCta } from "@/components/share/ShareMoneyMapCta";
 import { ASSESSMENT_RETAKE_HREF } from "@/lib/assessment/persist";
+import { customerFacingExplanation } from "@/lib/results/customerCopy";
 import type { MoneyMap, MoneyMapMatch, MoneyMapStep } from "@/lib/results/types";
 
 const RANK1_ACTIONS_ID = "rank-1-this-week";
@@ -24,23 +25,6 @@ const IncomeMilestonesChart = dynamic(
     ),
   },
 );
-
-const INCOME_ABOVE_TARGET_EXPLANATION =
-  "Eligible match; your income target is above the listed opportunity potential.";
-const INCOME_COMPATIBLE_EXPLANATION =
-  "Eligible match; the listed income potential is compatible with your target.";
-
-function customerFacingExplanation(explanation: string): string {
-  return explanation
-    .replaceAll(
-      INCOME_ABOVE_TARGET_EXPLANATION,
-      "The extra income you wanted is higher than this opportunity's listed range.",
-    )
-    .replaceAll(
-      INCOME_COMPATIBLE_EXPLANATION,
-      "This opportunity's listed income range is in line with the extra income you wanted.",
-    );
-}
 
 function ThisWeekList({
   items,

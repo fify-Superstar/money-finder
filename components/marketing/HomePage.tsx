@@ -1,4 +1,5 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
+import { WhoItsFor } from "@/components/marketing/WhoItsFor";
 import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
 import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { business, filled, publishedTestimonials } from "@/lib/site/business";
@@ -267,6 +268,7 @@ export function HomePage({
           </div>
         </Container>
       </section>
+      <WhoItsFor />
       <section
         id="example"
         className="scroll-mt-24 border-y border-line bg-cream"
