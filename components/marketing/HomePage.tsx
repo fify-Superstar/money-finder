@@ -1,5 +1,6 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
 import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
+import { business, filled, publishedTestimonials } from "@/lib/site/business";
 import { Container } from "@/components/layout/Container";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
 import { ReferralCapture } from "@/components/share/ReferralCapture";
@@ -30,7 +31,7 @@ const faqs = [
   {
     question: "What do I receive?",
     answer:
-      "A personalised Money Map with your strongest matches, scores, explanations, first actions, and milestones. It is generated from the answers you give in that session.",
+      "A personalised Money Map with your strongest matches, scores, explanations, first actions, and milestones. It is generated from your answers and saved in this browser for that paid checkout. Closing the tab does not delete it. It is not emailed, and another device will not have it.",
   },
   {
     question: "Is this financial advice?",
@@ -65,6 +66,16 @@ export function HomePage({
   premiumHref,
   paymentLinked,
 }: HomePageProps) {
+  const extraFaqs = [
+    filled(business.refundPolicy)
+      ? {
+          question: "What is your refund policy?",
+          answer: business.refundPolicy.trim(),
+        }
+      : null,
+  ].filter((item): item is { question: string; answer: string } => item !== null);
+  const testimonials = publishedTestimonials();
+  const visibleFaqs = [...faqs, ...extraFaqs];
   return (
     <div className="premium-home">
       <ReferralCapture />
@@ -360,6 +371,23 @@ export function HomePage({
           />
         </Container>
       </section>
+      {testimonials.length > 0 ? (
+        <section aria-labelledby="customer-words">
+          <Container className="py-16 sm:py-20">
+            <h2 id="customer-words" className="premium-heading">
+              From buyers
+            </h2>
+            <div className="mt-8 grid gap-4 md:grid-cols-2">
+              {testimonials.map((item) => (
+                <blockquote key={`${item.name}-${item.quote}`} className="premium-panel">
+                  <p className="leading-relaxed">{item.quote}</p>
+                  <footer className="mt-4 text-sm text-muted">{item.name}</footer>
+                </blockquote>
+              ))}
+            </div>
+          </Container>
+        </section>
+      ) : null}
       <section id="faq" className="border-y border-line bg-cream">
         <Container className="grid gap-10 py-16 sm:py-20 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
@@ -376,7 +404,7 @@ export function HomePage({
             </p>
           </div>
           <div className="divide-y divide-line border-y border-line">
-            {faqs.map((item) => (
+            {visibleFaqs.map((item) => (
               <details key={item.question} className="group">
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-5 text-sm font-medium [&::-webkit-details-marker]:hidden">
                   {item.question}

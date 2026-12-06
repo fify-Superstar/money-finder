@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
+import { business, filled } from "@/lib/site/business";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -27,9 +28,35 @@ export function SiteFooter({
               These are ranked fits based on your answers, not a promise of
               income.
             </p>
+            {filled(business.legalName) ? (
+              <p className="mt-2">{business.legalName.trim()}</p>
+            ) : null}
+            {filled(business.abn) ? (
+              <p className="mt-1">ABN {business.abn.trim()}</p>
+            ) : null}
+            {filled(business.contactEmail) ? (
+              <p className="mt-1">
+                <a
+                  className="underline hover:text-ink"
+                  href={`mailto:${business.contactEmail.trim()}`}
+                >
+                  {business.contactEmail.trim()}
+                </a>
+              </p>
+            ) : null}
           </div>
           <nav aria-label="Footer">
             <ul className="flex flex-wrap gap-x-5 gap-y-2">
+              {filled(business.about) ? (
+                <li>
+                  <Link
+                    href="/about"
+                    className="inline-flex min-h-11 items-center hover:text-ink"
+                  >
+                    About
+                  </Link>
+                </li>
+              ) : null}
               {footerLinks.map((item) => (
                 <li key={item.href}>
                   <Link

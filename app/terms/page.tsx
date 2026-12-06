@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { business, filled } from "@/lib/site/business";
+import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
 export const metadata: Metadata = {
   title: "Terms — Money Finder",
   description:
     "General terms for using Money Finder. This page is not legal advice and has not been reviewed by a lawyer.",
+  alternates: { canonical: `${SITE_ORIGIN}/terms` },
 };
 
 export default function TermsPage() {
@@ -30,8 +33,10 @@ export default function TermsPage() {
         </p>
         <p>
           You are responsible for the accuracy of your answers. A retake starts
-          a new assessment on this device. Your Money Map in this version lives
-          in the browser session unless a later delivery method is added.
+          a new assessment on this device. A finished Money Map is saved in
+          this browser for that paid checkout. It is not emailed. It is not
+          available on another device, and clearing this browser’s site data
+          deletes it.
         </p>
         <p>
           Access to the assessment and personalised scores requires a completed,
@@ -39,6 +44,12 @@ export default function TermsPage() {
           visits are not entitled to paid access. The public homepage shows a
           clearly labelled fictional example, not personal results.
         </p>
+        {filled(business.refundPolicy) ? (
+          <section>
+            <h2 className="font-medium text-ink">Refunds</h2>
+            <p className="mt-2">{business.refundPolicy.trim()}</p>
+          </section>
+        ) : null}
         <p>
           The site may change as the product develops. If these terms conflict
           with a later written agreement, that later agreement applies.

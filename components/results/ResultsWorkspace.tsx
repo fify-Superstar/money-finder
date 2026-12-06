@@ -10,6 +10,7 @@ import {
   ASSESSMENT_RETAKE_HREF,
   readStoredAssessment,
 } from "@/lib/assessment/persist";
+import { readSavedReport } from "@/lib/assessment/reportStore";
 import { isCanonicalCatalogLoaded } from "@/lib/matching/catalog";
 import {
   answersForMatching,
@@ -26,11 +27,17 @@ type ResultsView =
   | { status: "error"; firstName: string }
   | { status: "ready"; report: MatchReport; insight: string };
 
-export function ResultsWorkspace() {
+export function ResultsWorkspace({
+  sessionId = null,
+}: {
+  sessionId?: string | null;
+}) {
   const [view, setView] = useState<ResultsView>({ status: "loading" });
 
   useEffect(() => {
-    const stored = readStoredAssessment();
+    const inThisTab = readStoredAssessment();
+    const saved = readSavedReport(sessionId);
+    const stored = inThisTab?.step === "complete" ? inThisTab : saved;
     const answers = answersForMatching(stored);
 
     if (!answers) {
@@ -63,7 +70,7 @@ export function ResultsWorkspace() {
         ? buildMoneyMapInsight(answers.firstName, rank1)
         : `${answers.firstName.trim() || "There"}, none of the listed opportunities currently meet your hard constraints for budget, time, and risk.`,
     });
-  }, []);
+  }, [sessionId]);
 
   if (view.status === "loading") {
     return <LoadingState label="Loading your Money Map" />;

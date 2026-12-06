@@ -21,6 +21,7 @@ import {
 export const metadata: Metadata = {
   title: "Payment — Money Finder",
   description: "Confirm your Money Finder payment and continue to the assessment.",
+  robots: { index: false, follow: false },
 };
 
 type SuccessSearchParams = Promise<{
@@ -106,8 +107,9 @@ export default async function SuccessPage({
         <Card className="max-w-xl space-y-5">
           <p className="leading-relaxed text-muted">
             Stripe has confirmed this payment. You can start the assessment in
-            this browser. Your Money Map is saved on this device after you
-            finish — it is not emailed yet.
+            this browser. After you finish, the Money Map is saved in this
+            browser for this checkout. Closing the tab does not delete it. It
+            is not emailed, and another device will not have it.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button href={POST_PAYMENT_CONTINUE_PATH}>
