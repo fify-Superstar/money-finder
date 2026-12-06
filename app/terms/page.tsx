@@ -34,10 +34,14 @@ export default function TermsPage() {
           in the browser session unless a later delivery method is added.
         </p>
         <p>
-          Access to the assessment and personalised scores requires a completed,
-          paid Stripe checkout that this site verifies on the server. Unpaid
-          visits are not entitled to paid access. The public homepage shows a
-          clearly labelled fictional example, not personal results.
+          Access to the 12-question assessment and its scores, explanations,
+          first actions and milestones requires a completed, paid Stripe
+          checkout that this site verifies on the server. Unpaid visits are
+          not entitled to that paid Money Map. A free preview can show one
+          matching idea and, after you leave an email, the preview Top 3 from
+          four questions on the page. That preview is not the paid assessment.
+          The public homepage shows a clearly labelled fictional example, not
+          personal results.
         </p>
         <p>
           The site may change as the product develops. If these terms conflict

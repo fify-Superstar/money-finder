@@ -62,6 +62,7 @@ test("Google Sheets log posts the purchase row to the configured https URL", asy
   assert.equal(authorization, "Bearer sheet-token");
   assert.match(body, /A\$97 Premium/);
   assert.match(body, /cs_test_paidSession123/);
+  assert.equal(JSON.parse(body).recordType, undefined);
 });
 
 test("Google Sheets log surfaces a rejected destination", async () => {

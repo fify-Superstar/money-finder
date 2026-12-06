@@ -22,6 +22,7 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ startHref, paymentLinked }: SiteHeaderProps) {
   const pathname = usePathname() ?? "";
+  const onHome = pathname === "/";
   const onResults = pathname === "/results" || pathname.startsWith("/results/");
   const ctaHref = onResults ? ASSESSMENT_RETAKE_HREF : startHref;
   const ctaLabel = onResults
@@ -37,7 +38,7 @@ export function SiteHeader({ startHref, paymentLinked }: SiteHeaderProps) {
         "premium-shell",
       )}
     >
-      <Container className="flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between sm:py-3">
+      <Container className="flex flex-col gap-2 py-2 sm:gap-3 sm:py-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -104,7 +105,7 @@ export function SiteHeader({ startHref, paymentLinked }: SiteHeaderProps) {
               })}
             </ul>
           </nav>
-          <div className="block">
+          <div className={onHome ? "hidden sm:block" : "block"}>
             <Button href={ctaHref} size="sm">
               {ctaLabel}
             </Button>
