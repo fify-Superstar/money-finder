@@ -12,6 +12,7 @@ import {
   createStripeSessionLookup,
   feedbackTesterCheckoutNeedsRetrieve,
   isFeedbackTesterCheckout,
+  withResolvedTesterDiscount,
   type StripeSessionLookup,
 } from "./verifySession.ts";
 
@@ -49,8 +50,9 @@ function emailFromSession(session: {
 /**
  * Verifies Stripe-Signature, classifies A$47 Standard vs A$97 Premium, and
  * forwards paid rows to the Google Sheets log. A Feedback tester redemption
- * (coupon 39cS8kC8 on the A$47 price, A$0) is logged as tester/A$0 standard,
- * never Premium. Does not grant browser access.
+ * (coupon 39cS8kC8 on the single A$47 line, A$0, payment_status paid or
+ * no_payment_required) is logged as tester/A$0 standard, never Premium.
+ * Does not grant browser access.
  */
 export async function handleCheckoutSessionWebhook(
   rawBody: string,
@@ -91,36 +93,31 @@ export async function handleCheckoutSessionWebhook(
       session.amount_total,
       session.currency,
     );
-    if (!productTier || typeof session.amount_total !== "number") {
+    if (productTier && typeof session.amount_total === "number") {
+      const logged = await logPurchase({
+        loggedAt: new Date().toISOString(),
+        eventId: event.id,
+        sessionId: session.id,
+        email: emailFromSession(session),
+        amountTotal: session.amount_total,
+        currency: session.currency ?? "aud",
+        productTier,
+        productLabel: PRODUCT_TIER_LABEL[productTier],
+        paymentStatus: session.payment_status,
+      });
+
+      if (!logged.ok) {
+        return {
+          status: 500,
+          body: { error: "Purchase log failed" },
+        };
+      }
+
       return {
         status: 200,
         body: { received: true },
       };
     }
-
-    const logged = await logPurchase({
-      loggedAt: new Date().toISOString(),
-      eventId: event.id,
-      sessionId: session.id,
-      email: emailFromSession(session),
-      amountTotal: session.amount_total,
-      currency: session.currency ?? "aud",
-      productTier,
-      productLabel: PRODUCT_TIER_LABEL[productTier],
-      paymentStatus: session.payment_status,
-    });
-
-    if (!logged.ok) {
-      return {
-        status: 500,
-        body: { error: "Purchase log failed" },
-      };
-    }
-
-    return {
-      status: 200,
-      body: { received: true },
-    };
   }
 
   const testerLogged = await logFeedbackTesterRedemption(
@@ -159,6 +156,15 @@ async function logFeedbackTesterRedemption(
     }
   }
 
+  try {
+    snapshot = await withResolvedTesterDiscount(snapshot, lookup);
+  } catch {
+    return {
+      status: 500,
+      body: { error: "Purchase log failed" },
+    };
+  }
+
   if (!isFeedbackTesterCheckout(snapshot)) {
     return null;
   }
@@ -172,7 +178,7 @@ async function logFeedbackTesterRedemption(
     currency: "aud",
     productTier: "standard",
     productLabel: TESTER_PURCHASE_LABEL,
-    paymentStatus: "no_payment_required",
+    paymentStatus: snapshot.payment_status ?? "paid",
   });
 
   if (!logged.ok) {
