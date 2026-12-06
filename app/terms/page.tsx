@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { business, filled } from "@/lib/site/business";
+import { business, filled, operatorStatement } from "@/lib/site/business";
 import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
 export const metadata: Metadata = {
@@ -20,6 +20,7 @@ export default function TermsPage() {
         description="These notes describe how the current Money Finder site is meant to be used. They are not a lawyer-reviewed contract and are not legal advice."
       />
       <div className="legal-copy space-y-6 leading-relaxed text-muted">
+        {operatorStatement() ? <p>{operatorStatement()}</p> : null}
         <p>
           Money Finder provides a personalised Money Map: ranked income
           opportunity matches based on your assessment answers, with scores,

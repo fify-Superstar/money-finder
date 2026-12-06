@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
-import { business, filled } from "@/lib/site/business";
+import { business, filled, operatorLine } from "@/lib/site/business";
 
 const footerLinks = [
   { href: "/", label: "Home" },
@@ -28,8 +28,8 @@ export function SiteFooter({
               These are ranked fits based on your answers, not a promise of
               income.
             </p>
-            {filled(business.legalName) ? (
-              <p className="mt-2">{business.legalName.trim()}</p>
+            {operatorLine() ? (
+              <p className="mt-2">{operatorLine()}</p>
             ) : null}
             {filled(business.abn) ? (
               <p className="mt-1">ABN {business.abn.trim()}</p>
