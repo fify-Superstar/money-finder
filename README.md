@@ -57,6 +57,14 @@ Copy the printed `whsec_...` into `.env.local` and restart the app. Do not paste
 
 Access is granted only after the server retrieves the Checkout Session and Stripe reports `status=complete` and `payment_status=paid`. Query parameters, `sessionStorage`, and React state are not proof of payment.
 
+## Creator referrals
+
+A creator link is any public page with `?ref=` and a code of lowercase letters, digits, and hyphens, up to 32 characters. For example: `https://www.moneyfinderapp.com/?ref=amy`. The code is stored for 30 days. The latest valid code replaces the previous one. Invalid values are ignored.
+
+When that cookie is present, the A$47 Payment Link gains `client_reference_id`. The link, the A$47 price, promo codes, and the A$0 tester coupon are otherwise unchanged. Tester checkouts are logged and are not commissionable.
+
+Add a creator in `lib/referrals/creators.ts`. The private report is `/admin/referrals` (set `ADMIN_REPORT_TOKEN`). Purchase and refund rows are posted to `GOOGLE_SHEETS_LOG_URL` when that URL is set. Point the purchase-log webhook at `POST /api/webhooks/stripe` and enable `checkout.session.completed` and `charge.refunded`. Details are in `.env.example`.
+
 ## Notes
 
 - Do not add Stripe secret keys, API keys, or other secrets to source files.

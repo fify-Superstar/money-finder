@@ -78,6 +78,11 @@ test("checkout webhook logs an A$47 Standard purchase", async () => {
   assert.equal(logged[0]?.productTier, "standard");
   assert.equal(logged[0]?.productLabel, "A$47 Standard");
   assert.equal(logged[0]?.sessionId, "cs_test_standard19");
+  assert.equal(logged[0]?.referralCode, null);
+  assert.equal(logged[0]?.tester, false);
+  assert.equal(logged[0]?.refunded, false);
+  assert.equal(logged[0]?.amountRefunded, null);
+  assert.match(logged[0]?.createdAt ?? "", /^\d{4}-\d{2}-\d{2}T/);
 });
 
 test("checkout webhook logs an A$97 Premium purchase", async () => {
@@ -106,6 +111,8 @@ test("checkout webhook logs an A$97 Premium purchase", async () => {
   assert.equal(logged[0]?.productTier, "premium");
   assert.equal(logged[0]?.productLabel, "A$97 Premium");
   assert.equal(logged[0]?.email, "premium@example.test");
+  assert.equal(logged[0]?.tester, false);
+  assert.equal(logged[0]?.referralCode, null);
 });
 
 test("checkout webhook does not log unpaid or unknown-amount sessions", async () => {
@@ -216,6 +223,9 @@ test("checkout webhook logs a FEEDBACK47 redemption as tester/A$0 standard", asy
   assert.equal(logged[0]?.currency, "aud");
   assert.equal(logged[0]?.paymentStatus, "no_payment_required");
   assert.equal(logged[0]?.email, "tester@example.test");
+  assert.equal(logged[0]?.tester, true);
+  assert.equal(logged[0]?.refunded, false);
+  assert.equal(logged[0]?.referralCode, null);
   assert.notEqual(logged[0]?.productTier, "premium");
 });
 
@@ -581,4 +591,237 @@ test("checkout webhook returns 500 when the Google Sheets log fails", async () =
   );
 
   assert.equal(result.status, 500);
+});
+
+test("checkout webhook stores a valid client_reference_id with the sale", async () => {
+  const created = 1_762_000_000;
+  const { payload, signature } = signedPayload({
+    id: "cs_test_referred",
+    object: "checkout.session",
+    amount_total: 4700,
+    currency: "aud",
+    payment_status: "paid",
+    created,
+    client_reference_id: "Amy",
+    payment_intent: "pi_test_referred",
+    customer_email: "buyer@example.test",
+  });
+  const logged: PurchaseLogRecord[] = [];
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged[0]?.referralCode, "amy");
+  assert.equal(logged[0]?.amountTotal, 4700);
+  assert.equal(logged[0]?.currency, "aud");
+  assert.equal(logged[0]?.sessionId, "cs_test_referred");
+  assert.equal(logged[0]?.createdAt, new Date(created * 1000).toISOString());
+  assert.equal(logged[0]?.paymentIntentId, "pi_test_referred");
+  assert.equal(logged[0]?.tester, false);
+  assert.equal(logged[0]?.refunded, false);
+});
+
+test("checkout webhook drops an invalid client_reference_id", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_test_badref",
+    object: "checkout.session",
+    amount_total: 4700,
+    currency: "aud",
+    payment_status: "paid",
+    client_reference_id: "Amy Smith",
+  });
+  const logged: PurchaseLogRecord[] = [];
+
+  await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+  );
+
+  assert.equal(logged[0]?.referralCode, null);
+  assert.equal(logged[0]?.productLabel, "A$47 Standard");
+});
+
+test("checkout webhook keeps a tester redemption flagged when a creator code is present", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_test_feedback47",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "no_payment_required",
+    customer_email: "tester@example.test",
+    client_reference_id: "amy",
+    created: 1_762_000_000,
+    discounts: [{ coupon: "39cS8kC8" }],
+  });
+  const logged: PurchaseLogRecord[] = [];
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    {
+      async retrieve() {
+        return testerSnapshot();
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.tester, true);
+  assert.equal(logged[0]?.productLabel, "tester/A$0");
+  assert.equal(logged[0]?.amountTotal, 0);
+  assert.equal(logged[0]?.referralCode, "amy");
+  assert.equal(logged[0]?.refunded, false);
+});
+
+test("charge.refunded records the creator code and the amount returned", async () => {
+  const created = 1_762_000_000;
+  const { payload, signature } = signedPayload(
+    {
+      id: "ch_test_refund",
+      object: "charge",
+      amount: 4700,
+      amount_refunded: 4700,
+      currency: "aud",
+      refunded: true,
+      payment_intent: "pi_test_refund",
+      receipt_email: "buyer@example.test",
+    },
+    "charge.refunded",
+  );
+  const logged: PurchaseLogRecord[] = [];
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    undefined,
+    async () =>
+      ({
+        id: "cs_test_referred",
+        object: "checkout.session",
+        client_reference_id: "amy",
+        created,
+        amount_total: 4700,
+        currency: "aud",
+        payment_status: "paid",
+        status: "complete",
+        customer_email: "buyer@example.test",
+        payment_intent: "pi_test_refund",
+      }) as Stripe.Checkout.Session,
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.refunded, true);
+  assert.equal(logged[0]?.tester, false);
+  assert.equal(logged[0]?.referralCode, "amy");
+  assert.equal(logged[0]?.sessionId, "cs_test_referred");
+  assert.equal(logged[0]?.amountTotal, 4700);
+  assert.equal(logged[0]?.amountRefunded, 4700);
+  assert.equal(logged[0]?.currency, "aud");
+  assert.equal(logged[0]?.paymentStatus, "refunded");
+  assert.equal(logged[0]?.createdAt, new Date(created * 1000).toISOString());
+  assert.equal(logged[0]?.productLabel, "A$47 Standard");
+});
+
+test("charge.refunded on a tester checkout stays a tester row", async () => {
+  const { payload, signature } = signedPayload(
+    {
+      id: "ch_test_tester_refund",
+      object: "charge",
+      amount: 0,
+      amount_refunded: 0,
+      currency: "aud",
+      refunded: true,
+      payment_intent: "pi_test_tester",
+    },
+    "charge.refunded",
+  );
+  const logged: PurchaseLogRecord[] = [];
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    undefined,
+    async () =>
+      ({
+        id: "cs_test_feedback47",
+        object: "checkout.session",
+        client_reference_id: "amy",
+        amount_total: 0,
+        currency: "aud",
+        payment_status: "no_payment_required",
+        status: "complete",
+        created: 1_762_000_000,
+      }) as Stripe.Checkout.Session,
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged[0]?.tester, true);
+  assert.equal(logged[0]?.refunded, true);
+  assert.equal(logged[0]?.productLabel, "tester/A$0");
+  assert.equal(logged[0]?.amountTotal, 0);
+  assert.equal(logged[0]?.referralCode, "amy");
+});
+
+test("charge.refunded returns 500 when the session lookup fails", async () => {
+  const { payload, signature } = signedPayload(
+    {
+      id: "ch_test_refund",
+      object: "charge",
+      amount: 4700,
+      amount_refunded: 1000,
+      currency: "aud",
+      refunded: false,
+      payment_intent: "pi_test_partial",
+    },
+    "charge.refunded",
+  );
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async () => ({ ok: true }),
+    undefined,
+    undefined,
+    async () => {
+      throw new Error("stripe down");
+    },
+  );
+
+  assert.equal(result.status, 500);
+  assert.equal(result.body.error, "Purchase log failed");
 });

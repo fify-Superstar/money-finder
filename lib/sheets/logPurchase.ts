@@ -17,6 +17,7 @@ export type PurchaseLogRecord = {
   eventId: string;
   sessionId: string;
   email: string | null;
+  /** Amount paid, in the smallest currency unit (cents). */
   amountTotal: number;
   currency: string;
   productTier: PaidProductTier;
@@ -25,6 +26,18 @@ export type PurchaseLogRecord = {
     | "A$97 Premium"
     | typeof TESTER_PURCHASE_LABEL;
   paymentStatus: string;
+  /** Creator code from Checkout Session client_reference_id, or null. */
+  referralCode: string | null;
+  /** Checkout Session created time, ISO-8601. */
+  createdAt: string;
+  /** True for a tester / A$0 redemption. Never commissionable. */
+  tester: boolean;
+  /** True when this row records a refund of a sale. */
+  refunded: boolean;
+  /** Stripe PaymentIntent id, used to match charge.refunded. */
+  paymentIntentId: string | null;
+  /** Cents returned. Set on refund rows. Null on a purchase row. */
+  amountRefunded: number | null;
 };
 
 export type PurchaseLogResult =

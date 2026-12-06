@@ -1,9 +1,11 @@
 import { HomePage } from "@/components/marketing/HomePage";
+import { cookies } from "next/headers";
+import { isPaymentLinked } from "@/lib/payment/handoff";
 import {
-  getCustomerPremiumStartHref,
-  getCustomerStartHref,
-  isPaymentLinked,
-} from "@/lib/payment/handoff";
+  premiumHrefForVisit,
+  standardHrefForVisit,
+} from "@/lib/referrals/checkoutLink";
+import { REFERRAL_COOKIE_NAME } from "@/lib/referrals/code";
 import type { Metadata } from "next";
 import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
@@ -11,10 +13,18 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_ORIGIN}/` },
 };
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ ref?: string | string[] }>;
+}) {
   const paymentLinked = isPaymentLinked();
-  const standardHref = getCustomerStartHref();
-  const premiumHref = getCustomerPremiumStartHref();
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
+  const standardHref = standardHrefForVisit(
+    params.ref,
+    cookieStore.get(REFERRAL_COOKIE_NAME)?.value,
+  );
+  const premiumHref = premiumHrefForVisit();
 
   return (
     <HomePage

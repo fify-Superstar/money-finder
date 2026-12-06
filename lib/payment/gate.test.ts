@@ -152,8 +152,8 @@ test("payment gate source does not treat browser storage as proof of payment", (
     fileURLToPath(new URL("./gate.ts", import.meta.url)),
     "utf8",
   );
-  const middleware = readFileSync(
-    fileURLToPath(new URL("../../middleware.ts", import.meta.url)),
+  const proxy = readFileSync(
+    fileURLToPath(new URL("../../proxy.ts", import.meta.url)),
     "utf8",
   );
 
@@ -162,10 +162,10 @@ test("payment gate source does not treat browser storage as proof of payment", (
     /hasRecordedPayment|PaymentAccessRecord|sessionStorage/,
   );
   assert.doesNotMatch(
-    middleware,
+    proxy,
     /hasRecordedPayment|PaymentAccessRecord|sessionStorage/,
   );
-  assert.match(middleware, /checkoutReturnPath/);
+  assert.match(proxy, /checkoutReturnPath/);
 });
 
 test("malformed access cookies fail closed without throwing", async () => {

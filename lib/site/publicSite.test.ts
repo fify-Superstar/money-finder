@@ -37,6 +37,7 @@ test("public pages include About once it is written and omit paid routes", () =>
   assert.equal(paths.includes("/about"), true);
   assert.equal(paths.includes("/assessment"), false);
   assert.equal(paths.includes("/results"), false);
+  assert.equal(paths.some((path) => path.startsWith("/admin")), false);
   assert.equal(operatorLine(), "Wafa Abdalla · ABN 94 203 108 486");
   assert.equal(
     operatorStatement(),
