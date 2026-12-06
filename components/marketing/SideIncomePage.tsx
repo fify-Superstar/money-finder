@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { SampleMoneyMap } from "@/components/marketing/SampleMoneyMap";
+import { RelatedGuides } from "@/components/marketing/RelatedGuides";
 import { WhoItsFor } from "@/components/marketing/WhoItsFor";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/Button";
@@ -234,6 +235,7 @@ export function SideIncomePage({ persona }: { persona: SideIncomePersona }) {
         </Container>
       </section>
       <WhoItsFor excludeSlug={persona.slug} />
+      <RelatedGuides />
     </div>
   );
 }

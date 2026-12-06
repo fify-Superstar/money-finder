@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { sideIncomeGuideBySlug } from "@/lib/marketing/sideIncomeGuides";
 import { sideIncomePersonaBySlug } from "@/lib/marketing/sideIncomePersonas";
 
 export const size = { width: 1200, height: 630 };
@@ -11,12 +12,14 @@ export async function generateImageMetadata({
 }) {
   const { slug } = await params;
   const persona = sideIncomePersonaBySlug(slug);
+  const guide = sideIncomeGuideBySlug(slug);
   return [
     {
       id: "share",
       alt:
         persona?.imageAlt ??
-        "Fictional Money Finder example. Ranked fits, not a promise of income.",
+        guide?.imageAlt ??
+        "Money Finder. Ranked fits, not a promise of income.",
       size,
       contentType,
     },
@@ -30,11 +33,14 @@ export default async function Image({
 }) {
   const { slug } = await params;
   const persona = sideIncomePersonaBySlug(slug);
-  const headline = persona?.headline ?? "A fictional Money Map.";
+  const guide = sideIncomeGuideBySlug(slug);
+  const headline = persona?.headline ?? guide?.headline ?? "Money Finder";
   const eyebrow = persona
     ? `FICTIONAL EXAMPLE · ${persona.audienceLabel.toUpperCase()}`
-    : "FICTIONAL EXAMPLE";
+    : (guide?.eyebrow ?? "MONEY FINDER");
   const matches = persona?.map.matches ?? [];
+  const guideIdeas = guide?.ideas.slice(0, 3) ?? [];
+  const panelLabel = persona ? "SAMPLE MONEY MAP" : "ON THIS PAGE";
 
   return new ImageResponse(
     <div
@@ -80,7 +86,7 @@ export default async function Image({
           style={{
             display: "flex",
             marginTop: 18,
-            fontSize: 58,
+            fontSize: headline.length > 34 ? 48 : 58,
             fontWeight: 700,
             lineHeight: 1.08,
           }}
@@ -128,16 +134,47 @@ export default async function Image({
             color: "#276045",
           }}
         >
-          SAMPLE MONEY MAP
+          {panelLabel}
         </div>
-        {matches.length === 0 ? (
-          <div style={{ display: "flex", marginTop: 28, fontSize: 28 }}>
-            No ranked fit for these answers.
-          </div>
+        {persona ? (
+          matches.length === 0 ? (
+            <div style={{ display: "flex", marginTop: 28, fontSize: 28 }}>
+              No ranked fit for these answers.
+            </div>
+          ) : (
+            matches.map((match, index) => (
+              <div
+                key={match.rank}
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  marginTop: index === 0 ? 26 : 0,
+                  paddingTop: 16,
+                  paddingBottom: 16,
+                  borderTop: "1px solid #d5d9cc",
+                }}
+              >
+                <div style={{ display: "flex", fontSize: 16, color: "#276045" }}>
+                  {`0${match.rank} · FIT ${match.score}`}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    marginTop: 6,
+                    fontSize: 28,
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {match.name}
+                </div>
+              </div>
+            ))
+          )
         ) : (
-          matches.map((match, index) => (
+          guideIdeas.map((idea, index) => (
             <div
-              key={match.rank}
+              key={idea.name}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -148,18 +185,18 @@ export default async function Image({
               }}
             >
               <div style={{ display: "flex", fontSize: 16, color: "#276045" }}>
-                {`0${match.rank} · FIT ${match.score}`}
+                {`0${index + 1}`}
               </div>
               <div
                 style={{
                   display: "flex",
                   marginTop: 6,
-                  fontSize: 28,
+                  fontSize: 26,
                   fontWeight: 700,
                   lineHeight: 1.2,
                 }}
               >
-                {match.name}
+                {idea.name}
               </div>
             </div>
           ))
