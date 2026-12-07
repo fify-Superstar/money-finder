@@ -32,6 +32,7 @@ test("public pages include About once it is written and omit paid routes", () =>
     "/privacy",
     "/terms",
     "/about",
+    "/partners",
   ]);
   assert.equal(paths.includes("/about"), true);
   assert.equal(paths.includes("/assessment"), false);

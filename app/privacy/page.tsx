@@ -36,6 +36,20 @@ export default function PrivacyPage() {
           or using another browser or device, removes the saved map.
         </p>
         <p>
+          The free preview asks for a financial goal, available time, a skill
+          area and a starting budget. Until you submit an email, those answers
+          stay on the page. If you leave an email, the server checks the
+          address and sends the email, the time, those four answers, the
+          preview match, the source “free_preview”, and marketingConsent to
+          the same logging destination used for paid checkouts, as a separate
+          record from purchases. marketingConsent is true only if you tick
+          the optional box for occasional tips and offers. That box starts
+          unticked. The preview Top 3 is shown on the page. This form does
+          not email your results. Ticking the box records the preference; it
+          does not send a message from this page. If logging is unavailable,
+          the page still shows the matches.
+        </p>
+        <p>
           If checkout is connected, Stripe processes payment on Stripe’s
           systems. Money Finder then checks with Stripe whether a checkout
           session was paid before opening the assessment. Payment details are

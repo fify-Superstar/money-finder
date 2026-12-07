@@ -254,14 +254,19 @@ footer {
     width: 100%;
   }
   .site-navigation ul {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 4px;
   }
   .site-navigation a {
     display: flex;
+    flex: 1 1 auto;
     justify-content: center;
-    padding: 12px 8px;
+    padding: 10px 2px;
+    white-space: nowrap;
+    font-size: 12px;
   }
 }
 
@@ -285,7 +290,7 @@ footer {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 8px 14px;
     border: 1px solid #517565;
     border-radius: 18px;
     background: #0d1b17f5;
