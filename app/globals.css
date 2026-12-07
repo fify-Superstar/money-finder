@@ -314,4 +314,9 @@ footer {
     background: #fff !important;
     box-shadow: none !important;
   }
+
+  .premium-print-block {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }

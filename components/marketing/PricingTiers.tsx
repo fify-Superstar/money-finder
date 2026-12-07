@@ -2,6 +2,7 @@ import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker"
 import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { PREMIUM_CARD_VISIBLE } from "@/lib/site/premiumCard";
 
 type PricingTiersProps = {
   standardHref: string;
@@ -23,9 +24,17 @@ export function PricingTiers({
   return (
     <div id={id} className={id ? "scroll-mt-24" : undefined}>
       <p className="text-sm font-medium uppercase tracking-[0.16em] text-copper">
-        Two ways to get your Money Map
+        {PREMIUM_CARD_VISIBLE
+          ? "Two ways to get your Money Map"
+          : "Get your Money Map"}
       </p>
-      <div className="mt-5 grid gap-6 lg:grid-cols-2 lg:items-stretch">
+      <div
+        className={
+          PREMIUM_CARD_VISIBLE
+            ? "mt-5 grid gap-6 lg:grid-cols-2 lg:items-stretch"
+            : "mt-5 grid gap-6"
+        }
+      >
         <Card elevated className="flex h-full flex-col">
           <p className="text-sm font-medium uppercase tracking-[0.16em] text-muted">
             Standard
@@ -65,6 +74,7 @@ export function PricingTiers({
           </div>
         </Card>
 
+        {PREMIUM_CARD_VISIBLE ? (
         <Card elevated className="flex h-full flex-col border-moss/35 bg-cream">
           <p className="text-sm font-medium uppercase tracking-[0.16em] text-moss">
             Recommended · Premium
@@ -77,13 +87,14 @@ export function PricingTiers({
           </p>
           <h3 className="mt-5 text-xl font-medium">Personal Money Map</h3>
           <p className="mt-2 leading-relaxed text-muted">
-            Same assessment and engine — then a human reviews your answers and
-            writes the first month around your Rank 1 fit.
+            Same assessment and Top 3. Then a 30-day plan, a starter kit, and
+            an Australian setup checklist, written automatically from your
+            answers.
           </p>
           <ul className="mt-6 space-y-3 text-sm leading-relaxed">
-            <li>Human-in-the-loop review of your diagnostic</li>
-            <li>Tailored 7-day action path, written day-by-day</li>
-            <li>Tailored 30-day milestone tracker</li>
+            <li>30-day plan for each of your Top 3, sized to your hours and budget</li>
+            <li>Pricing guide, first-customer scripts, and listing copy</li>
+            <li>Australian setup checklist and four weekly check-ins</li>
           </ul>
           <div className="mt-8 flex flex-1 flex-col justify-end gap-4">
             <PaymentClickTracker
@@ -97,6 +108,7 @@ export function PricingTiers({
             <p className="text-sm leading-relaxed text-muted">{checkoutNote}</p>
           </div>
         </Card>
+        ) : null}
       </div>
       <p className="mt-5 max-w-[650px] text-sm leading-relaxed text-muted">
         These are ranked fits based on your answers, not a promise of income.

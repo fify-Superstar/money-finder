@@ -18,7 +18,7 @@ const faqs = [
   {
     question: "What happens after I pay?",
     answer:
-      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a human review and a tailored first-month plan. Keep your checkout confirmation link so you can return on the same browser.",
+      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a 30-day plan for each match, a starter kit, an Australian setup checklist, and four weekly check-ins, generated from the same answers. Keep your checkout confirmation link so you can return on the same browser.",
   },
   {
     question: "What is Money Finder?",
@@ -53,7 +53,7 @@ const faqs = [
   {
     question: "Which Money Map should I choose?",
     answer:
-      "A$47 is the automated assessment: an instant Top 3 from the matching engine. A$97 is the Personal Money Map: the same engine, plus human review, a tailored 7-day action path, and a 30-day milestone tracker. Neither guarantees income.",
+      "A$47 is the automated Top 3 from the matching engine. A$97 adds a 30-day plan for each of those matches, a starter kit, an Australian setup checklist, and four weekly check-ins, generated from the same answers. Neither guarantees income.",
   },
 ];
 
@@ -363,8 +363,8 @@ export function HomePage({
             <p className="premium-eyebrow">CHOOSE YOUR NEXT STEP</p>
             <h2 className="premium-heading mt-4">Clarity, at your pace.</h2>
             <p className="mx-auto mt-4 max-w-xl text-muted">
-              Start with an automated Money Map, or add a human review and a
-              tailored plan for your first month.
+              Start with the automated Top 3, or add 30-day plans, a starter
+              kit, and an Australian setup checklist.
             </p>
           </div>
           <PricingTiers
