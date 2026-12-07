@@ -1,3 +1,4 @@
+[docs_LAUNCH_QA.md.txt](https://github.com/user-attachments/files/35977024/docs_LAUNCH_QA.md.txt)
 # Money Finder V10 — launch QA checklist
 
 Use this as a manual end-to-end pass before a real customer test. Do not treat a passing local build as a substitute for this list.
@@ -94,6 +95,6 @@ Use this as a manual end-to-end pass before a real customer test. Do not treat a
    - Create a webhook (Dashboard or `stripe listen --forward-to http://localhost:3010/api/stripe/webhook`) and put `whsec_...` in `STRIPE_WEBHOOK_SECRET`.
    - `PAYMENT_ACCESS_SECRET` is generated locally in `.env.local` and must stay gitignored.
 2. **Durable delivery.** The Money Map still lives in `sessionStorage`. Payment access does not email or store results.
-3. **Share CTA is still a placeholder.** Creator codes are tracked separately: a 30-day cookie, `client_reference_id` on the A$47 Payment Link, and the private referral report.
+3. **Share CTA is still a placeholder.** Creator codes are tracked separately: a 30-day cookie, `client_reference_id` on the A$47 and A$97 Payment Links, and the private referral report.
 4. **No production deploy** of this payment boundary yet.
 5. **Pricing copy.** Do not restore A$19 / “Pay once” until a real Stripe TEST payment has been verified end-to-end.
