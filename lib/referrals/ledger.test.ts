@@ -9,6 +9,7 @@ import {
   persistPurchaseRecord,
   readPurchaseRecords,
   referralLedgerPath,
+  sheetReadUrl,
 } from "./ledger.ts";
 
 function purchase(overrides: Partial<PurchaseLogRecord> = {}): PurchaseLogRecord {
@@ -87,9 +88,10 @@ test("the report reader merges the file with a sheet GET and dedupes event ids",
     GOOGLE_SHEETS_LOG_TOKEN: "sheet-token",
   };
   await persistPurchaseRecord(purchase(), env, async () => ({ ok: true }));
-  let authorization = "";
-  const records = await readPurchaseRecords(env, async (_url, init) => {
-    authorization = init.headers.authorization ?? "";
+  let requested = "";
+  const records = await readPurchaseRecords(env, async (url, init) => {
+    requested = url;
+    assert.equal(init.headers.authorization, undefined);
     return {
       ok: true,
       json: async () => ({
@@ -105,7 +107,16 @@ test("the report reader merges the file with a sheet GET and dedupes event ids",
       }),
     };
   });
-  assert.equal(authorization, "Bearer sheet-token");
+  const readUrl = new URL(requested);
+  assert.equal(readUrl.origin + readUrl.pathname, "https://example.test/sheets-log");
+  assert.equal(readUrl.searchParams.get("token"), "sheet-token");
+  assert.equal(
+    sheetReadUrl({
+      GOOGLE_SHEETS_LOG_URL: "https://example.test/sheets-log?sheet=purchases",
+      GOOGLE_SHEETS_LOG_TOKEN: "a+b/c",
+    }),
+    "https://example.test/sheets-log?sheet=purchases&token=a%2Bb%2Fc",
+  );
   assert.equal(records.length, 2);
   assert.equal(records.filter((row) => row.eventId === "evt_purchase_1").length, 1);
   assert.equal(records[1]?.refunded, true);

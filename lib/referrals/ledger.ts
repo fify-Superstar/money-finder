@@ -6,8 +6,10 @@
  * referral fields added. No new paid service is introduced.
  *
  * The sheet URL is write-only unless the Apps Script also answers GET with
- * `{ "records": [ ...purchase records... ] }` and the same bearer token.
- * That GET is what the admin report reads in production.
+ * `{ "records": [ ...purchase records... ] }`. Apps Script cannot read the
+ * Authorization header, so the GET adds `?token=` from GOOGLE_SHEETS_LOG_TOKEN.
+ * That GET is what the admin report reads in production. POST still sends
+ * the bearer token for loggers that can read it.
  *
  * Local and single-server runs also append NDJSON when a ledger path is set,
  * or by default in development and production at data/referral-ledger.ndjson.
@@ -207,17 +209,26 @@ function sheetUrl(env: EnvLike): string | null {
   }
 }
 
+/** Query parameter Apps Script doGet can read. Not sent as Authorization. */
+export const SHEETS_LOG_TOKEN_QUERY = "token";
+
+export function sheetReadUrl(env: EnvLike): string | null {
+  const base = sheetUrl(env);
+  if (!base) return null;
+  const token = env.GOOGLE_SHEETS_LOG_TOKEN?.trim() ?? "";
+  if (!token) return base;
+  const url = new URL(base);
+  url.searchParams.set(SHEETS_LOG_TOKEN_QUERY, token);
+  return url.toString();
+}
+
 async function readLedgerSheet(
   env: EnvLike,
   fetchImpl: SheetFetch,
 ): Promise<PurchaseLogRecord[]> {
-  const url = sheetUrl(env);
+  const url = sheetReadUrl(env);
   if (!url) return [];
   const headers: Record<string, string> = { accept: "application/json" };
-  const token = env.GOOGLE_SHEETS_LOG_TOKEN?.trim() ?? "";
-  if (token) {
-    headers.authorization = `Bearer ${token}`;
-  }
   try {
     const response = await fetchImpl(url, { method: "GET", headers });
     if (!response.ok) return [];

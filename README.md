@@ -59,11 +59,58 @@ Access is granted only after the server retrieves the Checkout Session and Strip
 
 ## Creator referrals
 
-A creator link is any public page with `?ref=` and a code of lowercase letters, digits, and hyphens, up to 32 characters. For example: `https://www.moneyfinderapp.com/?ref=amy`. The code is stored for 30 days. The latest valid code replaces the previous one. Invalid values are ignored.
+A creator link is any public page with `?ref=` and a code of lowercase letters, digits, and hyphens, up to 32 characters. For example: `https://www.moneyfinderapp.com/?ref=your-code`. The code is stored for 30 days. The latest valid code replaces the previous one. Invalid values are ignored.
 
-When that cookie is present, the A$47 Payment Link gains `client_reference_id`. The link, the A$47 price, promo codes, and the A$0 tester coupon are otherwise unchanged. Tester checkouts are logged and are not commissionable.
+When that cookie is present, the A$47 Payment Link gains `client_reference_id`. The link, the A$47 price, promo codes, and the A$0 tester coupon are otherwise unchanged. Tester checkouts, including a paid A$0 FEEDBACK47 session, are logged and are not commissionable.
 
-Add a creator in `lib/referrals/creators.ts`. The private report is `/admin/referrals` (set `ADMIN_REPORT_TOKEN`). Purchase and refund rows are posted to `GOOGLE_SHEETS_LOG_URL` when that URL is set. Point the purchase-log webhook at `POST /api/webhooks/stripe` and enable `checkout.session.completed` and `charge.refunded`. Details are in `.env.example`.
+Add a creator in `lib/referrals/creators.ts` (`code`, `displayName`, `commissionRate`). The private report is `/admin/referrals` (set `ADMIN_REPORT_TOKEN`). The admin cookie stores an HMAC of that token, not the token itself. Purchase and refund rows are posted to `GOOGLE_SHEETS_LOG_URL` when that URL is set. Point the purchase-log webhook at `POST /api/webhooks/stripe` and enable `checkout.session.completed` and `charge.refunded`.
+
+The durable log is that Google Sheet. No extra paid service is required. Apps Script cannot read the `Authorization` header, so the report's GET appends `?token=` from `GOOGLE_SHEETS_LOG_TOKEN`. Put the same value in the script property `LOG_TOKEN`. POST still sends `Authorization: Bearer`. Deploy the script as a web app (execute as you, anyone with the link). Paste this as the script:
+
+```javascript
+var TOKEN_PROPERTY = "LOG_TOKEN";
+
+function doPost(e) {
+  var body = {};
+  try {
+    body = JSON.parse(e.postData.contents);
+  } catch (err) {
+    return json_({ ok: false });
+  }
+  SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].appendRow([
+    JSON.stringify(body),
+  ]);
+  return json_({ ok: true });
+}
+
+function doGet(e) {
+  var expected =
+    PropertiesService.getScriptProperties().getProperty(TOKEN_PROPERTY) || "";
+  var provided = (e && e.parameter && e.parameter.token) || "";
+  if (!expected || provided !== expected) {
+    return json_({ error: "unauthorised" });
+  }
+  var rows = SpreadsheetApp.getActiveSpreadsheet()
+    .getSheets()[0]
+    .getDataRange()
+    .getValues();
+  var records = [];
+  for (var i = 0; i < rows.length; i++) {
+    var cell = String(rows[i][0] || "");
+    if (cell.charAt(0) !== "{") continue;
+    try {
+      records.push(JSON.parse(cell));
+    } catch (err) {}
+  }
+  return json_({ records: records });
+}
+
+function json_(body) {
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(
+    ContentService.MimeType.JSON,
+  );
+}
+```
 
 ## Notes
 

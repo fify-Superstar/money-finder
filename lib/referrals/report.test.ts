@@ -38,15 +38,12 @@ function purchase(overrides: Partial<PurchaseLogRecord> = {}): PurchaseLogRecord
 }
 
 const creators = [
-  ...CREATORS,
+  { code: "amy", displayName: "Amy Example", commissionRate: 0.3 },
   { code: "bri", displayName: "Bri", commissionRate: 0.25 },
 ];
 
-test("the example creator is marked as an example and uses a 30% rate", () => {
-  const example = CREATORS.find((creator) => creator.code === "amy");
-  assert.equal(example?.example, true);
-  assert.equal(example?.displayName, "Amy Example");
-  assert.equal(example?.commissionRate, 0.3);
+test("the shipped creator list has no sample partner", () => {
+  assert.deepEqual([...CREATORS], []);
   assert.equal(JSON.stringify(CREATORS).includes("sole trader"), false);
 });
 
@@ -143,7 +140,7 @@ test("report maths exclude testers, subtract refunds, and hold payouts for 14 da
   const samOctober = report.rows.find((row) => row.code === "sam" && row.month === "2026-10");
 
   assert.ok(amyOctober);
-  assert.equal(amyOctober.example, true);
+  assert.equal(amyOctober.example, false);
   assert.equal(amyOctober.paidCount, 2);
   assert.equal(amyOctober.refundedCount, 1);
   assert.equal(amyOctober.grossCents, 9400);

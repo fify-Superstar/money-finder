@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   ADMIN_REPORT_COOKIE,
   ADMIN_REPORT_MAX_AGE_SECONDS,
+  adminSessionValue,
   readAdminToken,
   tokenMatches,
 } from "@/lib/referrals/auth";
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   const response = NextResponse.redirect(new URL("/admin/referrals", request.url), 303);
   response.cookies.set({
     name: ADMIN_REPORT_COOKIE,
-    value: expected,
+    value: adminSessionValue(expected),
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

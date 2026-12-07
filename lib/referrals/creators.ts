@@ -18,16 +18,10 @@ export type CreatorProfile = {
  * Creator codes shared as https://www.moneyfinderapp.com/?ref=CODE
  * (or any public guide URL with the same ?ref=).
  *
- * The example entry is sample configuration only.
+ * Add a row per creator. `example: true` is only for a row you want
+ * labelled as sample configuration in the report.
  */
-export const CREATORS: readonly CreatorProfile[] = [
-  {
-    code: "amy",
-    displayName: "Amy Example",
-    commissionRate: DEFAULT_COMMISSION_RATE,
-    example: true,
-  },
-];
+export const CREATORS: readonly CreatorProfile[] = [];
 
 export function creatorByCode(
   code: string,
