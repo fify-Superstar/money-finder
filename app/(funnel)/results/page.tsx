@@ -1,5 +1,5 @@
 import { PaidAccessBoundary } from "@/components/payment/PaidAccessBoundary";
-import { requirePaidAccess } from "@/lib/payment/requirePaidAccess";
+import { requirePaidProductTier } from "@/lib/payment/requirePaidAccess";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Container } from "@/components/layout/Container";
@@ -14,17 +14,22 @@ export const metadata: Metadata = {
 };
 
 export default async function ResultsPage() {
-  await requirePaidAccess();
+  const productTier = await requirePaidProductTier();
   const sessionId = await readPaidSessionId();
+  const premium = productTier === "premium";
   return (
     <Container className="space-y-8 py-12 sm:py-16">
       <PageHeader
-        eyebrow="Personalised Money Map"
+        eyebrow={premium ? "Premium Money Map" : "Personalised Money Map"}
         title="Your Money Map"
-        description="Your Top 3, why each one fits, and the first moves to make."
+        description={
+          premium
+            ? "Your Top 3, plus a 30-day plan, starter kit, Australian setup checklist, and four weekly check-in prompts in this Money Map and PDF."
+            : "Your Top 3, why each one fits, and the first moves to make."
+        }
       />
       <PaidAccessBoundary>
-        <ResultsWorkspace sessionId={sessionId} />
+        <ResultsWorkspace sessionId={sessionId} productTier={productTier} />
       </PaidAccessBoundary>
     </Container>
   );
