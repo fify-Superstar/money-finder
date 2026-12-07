@@ -12,6 +12,12 @@ const record: PurchaseLogRecord = {
   productTier: "premium",
   productLabel: "A$97 Premium",
   paymentStatus: "paid",
+  referralCode: "amy",
+  createdAt: "2026-09-16T01:00:00.000Z",
+  tester: false,
+  refunded: false,
+  paymentIntentId: "pi_test_1",
+  amountRefunded: null,
 };
 
 test("Google Sheets log skips when GOOGLE_SHEETS_LOG_URL is empty", async () => {
@@ -62,6 +68,9 @@ test("Google Sheets log posts the purchase row to the configured https URL", asy
   assert.equal(authorization, "Bearer sheet-token");
   assert.match(body, /A\$97 Premium/);
   assert.match(body, /cs_test_paidSession123/);
+  assert.match(body, /"referralCode":"amy"/);
+  assert.match(body, /"createdAt":"2026-09-16T01:00:00.000Z"/);
+  assert.match(body, /"tester":false/);
   assert.equal(JSON.parse(body).recordType, undefined);
 });
 

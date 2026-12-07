@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         "/results",
         "/success",
         "/unlock",
+        "/admin",
         "/api/",
         "/dev",
       ],

@@ -1,18 +1,31 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
+import { isPaymentLinked } from "@/lib/payment/handoff";
+import { REFERRAL_COOKIE_NAME } from "@/lib/referrals/code";
 import {
-  getCustomerStartHref,
-  getCustomerPremiumStartHref,
-  isPaymentLinked,
-} from "@/lib/payment/handoff";
+  premiumHrefForVisit,
+  standardHrefForVisit,
+} from "@/lib/referrals/checkoutLink";
 
 export const metadata: Metadata = {
   title: "Unlock your assessment — Money Finder",
   robots: { index: false, follow: true },
 };
-export default function UnlockPage() {
+export default async function UnlockPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ref?: string | string[] }>;
+}) {
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
+  const standardHref = standardHrefForVisit(
+    params.ref,
+    cookieStore.get(REFERRAL_COOKIE_NAME)?.value,
+  );
+  const premiumHref = premiumHrefForVisit();
+
   return (
     <Container className="py-12 sm:py-16">
       <PageHeader
@@ -27,8 +40,8 @@ export default function UnlockPage() {
       </div>
       <PricingTiers
         id="pricing"
-        standardHref={getCustomerStartHref()}
-        premiumHref={getCustomerPremiumStartHref()}
+        standardHref={standardHref}
+        premiumHref={premiumHref}
         paymentLinked={isPaymentLinked()}
       />
     </Container>

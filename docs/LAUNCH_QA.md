@@ -64,11 +64,12 @@ Use this as a manual end-to-end pass before a real customer test. Do not treat a
 - [ ] Rank 1 drives a personalised insight that includes the respondent’s first name.
 - [ ] Insight is not a generic sentence copied onto every match.
 
-## 10. Share / referral placeholder
+## 10. Share placeholder and creator referrals
 
 - [ ] Share CTA is visible on a ready Money Map and is disabled.
-- [ ] Landing may capture `?ref=` / `?share=` into sessionStorage.
-- [ ] No tracking scripts, auth, referral database, or payment rewards.
+- [ ] Landing may still capture `?ref=` / `?share=` into sessionStorage for that placeholder.
+- [ ] A valid `?ref=` code also sets the 30-day `mf_ref` cookie. Invalid values are ignored.
+- [ ] Creator sales are on the private `/admin/referrals` report. The public site does not promise income.
 
 ## 11. Mobile layout
 
@@ -93,6 +94,6 @@ Use this as a manual end-to-end pass before a real customer test. Do not treat a
    - Create a webhook (Dashboard or `stripe listen --forward-to http://localhost:3010/api/stripe/webhook`) and put `whsec_...` in `STRIPE_WEBHOOK_SECRET`.
    - `PAYMENT_ACCESS_SECRET` is generated locally in `.env.local` and must stay gitignored.
 2. **Durable delivery.** The Money Map still lives in `sessionStorage`. Payment access does not email or store results.
-3. **Share / referral is a placeholder.** No share IDs, no attribution database, no live invite links.
+3. **Share CTA is still a placeholder.** Creator codes are tracked separately: a 30-day cookie, `client_reference_id` on the A$47 Payment Link, and the private referral report.
 4. **No production deploy** of this payment boundary yet.
 5. **Pricing copy.** Do not restore A$19 / “Pay once” until a real Stripe TEST payment has been verified end-to-end.
