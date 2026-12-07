@@ -1,4 +1,4 @@
-[docs_LAUNCH_QA.md.txt](https://github.com/user-attachments/files/35977024/docs_LAUNCH_QA.md.txt)
+
 # Money Finder V10 — launch QA checklist
 
 Use this as a manual end-to-end pass before a real customer test. Do not treat a passing local build as a substitute for this list.
