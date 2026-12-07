@@ -1,3 +1,4 @@
+[README.md.txt](https://github.com/user-attachments/files/35976992/README.md.txt)
 # Money Finder V10
 
 Customer-facing web app for the Money Finder assessment and personalised Top 3 Money Map.
@@ -59,9 +60,9 @@ Access is granted only after the server retrieves the Checkout Session and Strip
 
 ## Creator referrals
 
-A creator link is any public page with `?ref=` and a code of lowercase letters, digits, and hyphens, up to 32 characters. For example: `https://www.moneyfinderapp.com/?ref=your-code`. The code is stored for 30 days. The latest valid code replaces the previous one. Invalid values are ignored.
+A creator link is any public page with `?ref=` and a code of lowercase letters, digits, and hyphens, up to 32 characters. For example: `https://www.moneyfinderapp.com/?ref=your-code` or `https://www.moneyfinderapp.com/preview?ref=your-code`. The code is stored for 30 days. The latest valid code replaces the previous one. Invalid values are ignored.
 
-When that cookie is present, the A$47 Payment Link gains `client_reference_id`. The link, the A$47 price, promo codes, and the A$0 tester coupon are otherwise unchanged. Tester checkouts, including a paid A$0 FEEDBACK47 session, are logged and are not commissionable.
+When that cookie is present, the A$47 and A$97 Payment Links both gain `client_reference_id`. The links, the A$47 and A$97 prices, promo codes, and the A$0 tester coupon are otherwise unchanged. Tester checkouts, including a paid A$0 FEEDBACK47 session, are logged and are not commissionable. The report counts both tiers: commission is the creator's rate (30% by default) on the amount paid, GST included, so a A$97 sale earns A$29.10 and a A$47 sale A$14.10.
 
 Add a creator in `lib/referrals/creators.ts` (`code`, `displayName`, `commissionRate`). The private report is `/admin/referrals` (set `ADMIN_REPORT_TOKEN`). The admin cookie stores an HMAC of that token, not the token itself. Purchase and refund rows are posted to `GOOGLE_SHEETS_LOG_URL` when that URL is set. Point the purchase-log webhook at `POST /api/webhooks/stripe` and enable `checkout.session.completed` and `charge.refunded`.
 
