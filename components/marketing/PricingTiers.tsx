@@ -1,4 +1,5 @@
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
+import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PREMIUM_TIER_FOR_SALE } from "@/lib/payment/handoff";
@@ -78,6 +79,7 @@ export function PricingTiers({
                   Get my Money Map — A$47
                 </Button>
               </PaymentClickTracker>
+              <MoneyBackPromise />
               <p className="text-sm leading-relaxed text-muted">{checkoutNote}</p>
             </div>
           </Card>

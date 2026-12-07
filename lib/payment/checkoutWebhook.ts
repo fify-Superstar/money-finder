@@ -2,10 +2,19 @@ import Stripe from "stripe";
 import {
   logPurchaseToGoogleSheet,
   PRODUCT_TIER_LABEL,
+  TESTER_PURCHASE_LABEL,
   type PurchaseLogRecord,
   type PurchaseLogResult,
 } from "../sheets/logPurchase.ts";
-import { classifyPaidProductTier } from "./verifySession.ts";
+import {
+  checkoutSnapshotFromStripe,
+  classifyPaidProductTier,
+  createStripeSessionLookup,
+  feedbackTesterCheckoutNeedsRetrieve,
+  isFeedbackTesterCheckout,
+  withResolvedTesterDiscount,
+  type StripeSessionLookup,
+} from "./verifySession.ts";
 
 /**
  * Stripe Checkout webhook schema pin requested for this logger.
@@ -26,7 +35,10 @@ type ConstructEvent = (
 
 type LogPurchase = (record: PurchaseLogRecord) => Promise<PurchaseLogResult>;
 
-function emailFromSession(session: Stripe.Checkout.Session): string | null {
+function emailFromSession(session: {
+  customer_details?: { email?: string | null } | null;
+  customer_email?: string | null;
+}): string | null {
   const detailsEmail = session.customer_details?.email?.trim();
   if (detailsEmail) {
     return detailsEmail;
@@ -37,7 +49,10 @@ function emailFromSession(session: Stripe.Checkout.Session): string | null {
 
 /**
  * Verifies Stripe-Signature, classifies A$47 Standard vs A$97 Premium, and
- * forwards paid rows to the Google Sheets log. Does not grant browser access.
+ * forwards paid rows to the Google Sheets log. A Feedback tester redemption
+ * (coupon 39cS8kC8 on the single A$47 line, A$0, payment_status paid or
+ * no_payment_required) is logged as tester/A$0 standard, never Premium.
+ * Does not grant browser access.
  */
 export async function handleCheckoutSessionWebhook(
   rawBody: string,
@@ -46,6 +61,7 @@ export async function handleCheckoutSessionWebhook(
   logPurchase: LogPurchase = logPurchaseToGoogleSheet,
   constructEvent: ConstructEvent = (payload, header, signingSecret) =>
     Stripe.webhooks.constructEvent(payload, header, signingSecret),
+  lookup?: StripeSessionLookup,
 ): Promise<StripeCheckoutWebhookResult> {
   if (!secret || !signature) {
     return {
@@ -72,34 +88,97 @@ export async function handleCheckoutSessionWebhook(
   }
 
   const session = event.data.object as Stripe.Checkout.Session;
-  if (session.payment_status !== "paid") {
+  if (session.payment_status === "paid") {
+    const productTier = classifyPaidProductTier(
+      session.amount_total,
+      session.currency,
+    );
+    if (productTier && typeof session.amount_total === "number") {
+      const logged = await logPurchase({
+        loggedAt: new Date().toISOString(),
+        eventId: event.id,
+        sessionId: session.id,
+        email: emailFromSession(session),
+        amountTotal: session.amount_total,
+        currency: session.currency ?? "aud",
+        productTier,
+        productLabel: PRODUCT_TIER_LABEL[productTier],
+        paymentStatus: session.payment_status,
+      });
+
+      if (!logged.ok) {
+        return {
+          status: 500,
+          body: { error: "Purchase log failed" },
+        };
+      }
+
+      return {
+        status: 200,
+        body: { received: true },
+      };
+    }
+  }
+
+  const testerLogged = await logFeedbackTesterRedemption(
+    session,
+    event.id,
+    logPurchase,
+    lookup,
+  );
+  if (testerLogged) {
+    return testerLogged;
+  }
+
+  return {
+    status: 200,
+    body: { received: true },
+  };
+}
+
+async function logFeedbackTesterRedemption(
+  session: Stripe.Checkout.Session,
+  eventId: string,
+  logPurchase: LogPurchase,
+  lookup: StripeSessionLookup | undefined,
+): Promise<StripeCheckoutWebhookResult | null> {
+  let snapshot = checkoutSnapshotFromStripe(session);
+  if (feedbackTesterCheckoutNeedsRetrieve(snapshot)) {
+    try {
+      snapshot = await (lookup ?? createStripeSessionLookup()).retrieve(
+        session.id,
+      );
+    } catch {
+      return {
+        status: 500,
+        body: { error: "Purchase log failed" },
+      };
+    }
+  }
+
+  try {
+    snapshot = await withResolvedTesterDiscount(snapshot, lookup);
+  } catch {
     return {
-      status: 200,
-      body: { received: true },
+      status: 500,
+      body: { error: "Purchase log failed" },
     };
   }
 
-  const productTier = classifyPaidProductTier(
-    session.amount_total,
-    session.currency,
-  );
-  if (!productTier || typeof session.amount_total !== "number") {
-    return {
-      status: 200,
-      body: { received: true },
-    };
+  if (!isFeedbackTesterCheckout(snapshot)) {
+    return null;
   }
 
   const logged = await logPurchase({
     loggedAt: new Date().toISOString(),
-    eventId: event.id,
-    sessionId: session.id,
-    email: emailFromSession(session),
-    amountTotal: session.amount_total,
-    currency: session.currency ?? "aud",
-    productTier,
-    productLabel: PRODUCT_TIER_LABEL[productTier],
-    paymentStatus: session.payment_status,
+    eventId,
+    sessionId: snapshot.id,
+    email: emailFromSession(snapshot),
+    amountTotal: 0,
+    currency: "aud",
+    productTier: "standard",
+    productLabel: TESTER_PURCHASE_LABEL,
+    paymentStatus: snapshot.payment_status ?? "paid",
   });
 
   if (!logged.ok) {

@@ -6,7 +6,20 @@ type MobilePurchaseBarProps = {
   children: ReactNode;
 };
 
+function footerIsInView() {
+  const footer = document.querySelector("footer");
+  if (!(footer instanceof HTMLElement)) {
+    return false;
+  }
+  const rect = footer.getBoundingClientRect();
+  return rect.top < window.innerHeight && rect.bottom > 0;
+}
+
 function barShouldYield(bar: HTMLElement) {
+  if (footerIsInView()) {
+    return true;
+  }
+
   const barRect = bar.getBoundingClientRect();
   const hero = document.querySelector(".premium-hero");
   if (hero instanceof HTMLElement && hero.getBoundingClientRect().bottom > barRect.top) {

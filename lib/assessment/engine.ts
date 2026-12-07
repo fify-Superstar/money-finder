@@ -110,7 +110,8 @@ export const QUESTIONS: readonly QuestionDefinition[] = [
     required: true,
     type: "email",
     autoComplete: "email",
-    helpText: "We only use this to return your results. We will not sell it.",
+    helpText:
+      "Used if we need to reach you about access. Your Money Map stays in this browser. It is not emailed.",
   },
   {
     field: "goal",

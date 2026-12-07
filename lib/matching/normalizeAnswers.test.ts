@@ -92,9 +92,10 @@ test("working style: mix of both and unknowns pass through", () => {
   );
 });
 
-test("numeric mappings are unchanged", () => {
-  assert.equal(mapBudgetDollars("500 - 2000 dollars"), 500);
-  assert.equal(mapTimeHours("Under 5 hours"), 4);
+test("numeric mappings use band midpoints", () => {
+  assert.equal(mapBudgetDollars("500 - 2000 dollars"), 1250);
+  assert.equal(mapTimeHours("Under 5 hours"), 3);
+  assert.equal(mapTimeHours("5–10 hours"), 7.5);
   assert.equal(mapIncomeScore("$500–$1,000"), 2);
 });
 
@@ -122,8 +123,8 @@ test("mapAssessmentAnswers stores canonical V9 labels without altering raw answe
   assert.equal(mapped.goal, "Generate a secondary side income");
   assert.equal(mapped.skill, "Design and Creative Arts");
   assert.equal(mapped.workingStyle, "I prefer working alone remotely");
-  assert.equal(mapped.budgetDollars, 500);
-  assert.equal(mapped.timeHours, 4);
+  assert.equal(mapped.budgetDollars, 1250);
+  assert.equal(mapped.timeHours, 3);
   assert.equal(mapped.desiredIncomeScore, 2);
 });
 

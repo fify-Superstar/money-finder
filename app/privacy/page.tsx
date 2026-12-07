@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/layout/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { business } from "@/lib/site/business";
+import { SITE_ORIGIN } from "@/lib/site/publicSite";
 
 export const metadata: Metadata = {
   title: "Privacy — Money Finder",
   description:
     "How Money Finder collects and uses assessment answers. This page is general information, not legal advice.",
+  alternates: { canonical: `${SITE_ORIGIN}/privacy` },
 };
 
 export default function PrivacyPage() {
@@ -25,11 +28,12 @@ export default function PrivacyPage() {
           would rather avoid, and optional desired additional income.
         </p>
         <p>
-          In this version, completed answers are stored in your browser (session
-          storage) so this device can show your Money Map. They are used to rank
-          opportunities. They are not sold. Email is collected so results can
-          later be returned to you; this build does not yet email your Money
-          Map.
+          Completed answers are saved in this browser’s local storage, tied to
+          the paid checkout, so you can open the Money Map again after closing
+          the tab. An in-progress questionnaire in the same tab also uses
+          session storage. Answers are used to rank opportunities. They are not
+          sold, and this site does not email your Money Map. Clearing site data,
+          or using another browser or device, removes the saved map.
         </p>
         <p>
           If checkout is connected, Stripe processes payment on Stripe’s
@@ -44,8 +48,14 @@ export default function PrivacyPage() {
           payment record.
         </p>
         <p>
-          If you have a privacy question about Money Finder, use the contact
-          details you already have. Do not send payment card numbers by email.
+          Privacy questions:{" "}
+          <a
+            className="underline hover:text-ink"
+            href={`mailto:${business.contactEmail.trim()}`}
+          >
+            {business.contactEmail.trim()}
+          </a>
+          . Do not send payment card numbers by email.
         </p>
       </div>
     </Container>
