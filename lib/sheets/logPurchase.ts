@@ -67,8 +67,12 @@ function readHttpsLogUrl(env: EnvLike): string | null {
   }
 }
 
-export async function logPurchaseToGoogleSheet(
-  record: PurchaseLogRecord,
+/**
+ * POSTs one JSON record to GOOGLE_SHEETS_LOG_URL.
+ * Skips quietly when the URL is unset. Does not throw.
+ */
+export async function postJsonToSheetLog(
+  payload: unknown,
   env: EnvLike = process.env,
   fetchImpl: FetchLike = fetch,
 ): Promise<PurchaseLogResult> {
@@ -93,7 +97,7 @@ export async function logPurchaseToGoogleSheet(
     const response = await fetchImpl(url, {
       method: "POST",
       headers,
-      body: JSON.stringify(record),
+      body: JSON.stringify(payload),
     });
     if (!response.ok) {
       return { ok: false, reason: "sheets_rejected" };
@@ -102,4 +106,12 @@ export async function logPurchaseToGoogleSheet(
   } catch {
     return { ok: false, reason: "sheets_unavailable" };
   }
+}
+
+export async function logPurchaseToGoogleSheet(
+  record: PurchaseLogRecord,
+  env: EnvLike = process.env,
+  fetchImpl: FetchLike = fetch,
+): Promise<PurchaseLogResult> {
+  return postJsonToSheetLog(record, env, fetchImpl);
 }
