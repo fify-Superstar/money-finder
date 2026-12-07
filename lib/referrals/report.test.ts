@@ -248,3 +248,63 @@ test("the admin report is not in the sitemap and is disallowed for crawlers", ()
   );
   assert.match(proxySource, /noindex/);
 });
+
+test("report counts A$97 Premium sales at 30% of the amount paid, GST included", () => {
+  const premium = (overrides: Partial<PurchaseLogRecord> = {}) =>
+    purchase({
+      amountTotal: 9700,
+      productTier: "premium",
+      productLabel: "A$97 Premium",
+      ...overrides,
+    });
+  const records: PurchaseLogRecord[] = [
+    premium({ eventId: "evt_p1", sessionId: "cs_p1", paymentIntentId: "pi_p1" }),
+    purchase({ eventId: "evt_s1", sessionId: "cs_s1", paymentIntentId: "pi_s1" }),
+    premium({
+      eventId: "evt_p2",
+      sessionId: "cs_p2",
+      paymentIntentId: "pi_p2",
+      createdAt: "2026-11-28T02:00:00.000Z",
+    }),
+    premium({
+      eventId: "evt_p3",
+      sessionId: "cs_p3",
+      paymentIntentId: "pi_p3",
+      referralCode: null,
+    }),
+    premium({
+      eventId: "evt_p4",
+      sessionId: "cs_p4",
+      paymentIntentId: "pi_p4",
+      referralCode: "bri",
+    }),
+    premium({
+      eventId: "evt_p4_refund",
+      sessionId: "",
+      paymentIntentId: "pi_p4",
+      referralCode: "bri",
+      refunded: true,
+      paymentStatus: "refunded",
+      amountRefunded: 9700,
+    }),
+  ];
+
+  const report = buildReferralReport(records, creators, NOW);
+  const amyOctober = report.rows.find((row) => row.code === "amy" && row.month === "2026-10");
+  const amyNovember = report.rows.find((row) => row.code === "amy" && row.month === "2026-11");
+  const briOctober = report.rows.find((row) => row.code === "bri" && row.month === "2026-10");
+
+  assert.equal(commissionCents(9700, 0.3), 2910);
+  assert.equal(formatAud(commissionCents(9700, 0.3)), "A$29.10");
+  assert.equal(amyOctober?.paidCount, 2);
+  assert.equal(amyOctober?.grossCents, 14400);
+  assert.equal(amyOctober?.commissionCents, 4320);
+  assert.equal(amyOctober?.eligibleCommissionCents, 4320);
+  assert.equal(amyNovember?.grossCents, 9700);
+  assert.equal(amyNovember?.commissionCents, 2910);
+  assert.equal(amyNovember?.eligibleCount, 0);
+  assert.equal(briOctober?.netCents, 0);
+  assert.equal(briOctober?.commissionCents, 0);
+  assert.equal(report.unattributedPaidCount, 1);
+  assert.match(referralReportToCsv(report), /amy,Amy Example,2026-11,1,0,97\.00,97\.00,0\.30,29\.10,0,0\.00,0\.00/);
+});
