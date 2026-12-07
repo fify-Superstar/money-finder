@@ -629,6 +629,37 @@ test("checkout webhook stores a valid client_reference_id with the sale", async 
   assert.equal(logged[0]?.refunded, false);
 });
 
+test("checkout webhook stores a valid client_reference_id on an A$97 Premium sale", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_test_referred_premium",
+    object: "checkout.session",
+    amount_total: 9700,
+    currency: "aud",
+    payment_status: "paid",
+    created: 1_762_000_000,
+    client_reference_id: "Amy",
+    payment_intent: "pi_test_referred_premium",
+    customer_email: "buyer@example.test",
+  });
+  const logged: PurchaseLogRecord[] = [];
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged[0]?.referralCode, "amy");
+  assert.equal(logged[0]?.productTier, "premium");
+  assert.equal(logged[0]?.productLabel, "A$97 Premium");
+  assert.equal(logged[0]?.amountTotal, 9700);
+});
+
 test("checkout webhook drops an invalid client_reference_id", async () => {
   const { payload, signature } = signedPayload({
     id: "cs_test_badref",
