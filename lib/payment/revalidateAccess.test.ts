@@ -90,12 +90,58 @@ test("a feedback tester checkout keeps the same returning access", async () => {
           line_items: {
             data: [
               {
+                quantity: 1,
                 price: {
                   id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
                   product: "prod_VC9f5Sc2DPpwQ7",
                 },
               },
             ],
+          },
+        }),
+      },
+      env,
+      now,
+    ),
+    true,
+  );
+  assert.equal(
+    await revalidatePaidAccess(
+      await cookie(),
+      {
+        retrieve: async () => ({
+          ...paid,
+          payment_status: "paid",
+          amount_total: 0,
+          currency: "aud",
+          discounts: [
+            {
+              coupon: null,
+              promotion_code: "promo_1UjiAhKGvlehLKyZ409RUHsp",
+            },
+          ],
+          line_items: {
+            data: [
+              {
+                quantity: 1,
+                price: {
+                  id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
+                  product: "prod_VC9f5Sc2DPpwQ7",
+                },
+              },
+            ],
+          },
+          total_details: {
+            breakdown: {
+              discounts: [
+                {
+                  discount: {
+                    source: { coupon: "39cS8kC8" },
+                    promotion_code: "promo_1UjiAhKGvlehLKyZ409RUHsp",
+                  },
+                },
+              ],
+            },
           },
         }),
       },

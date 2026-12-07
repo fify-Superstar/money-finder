@@ -162,6 +162,7 @@ function testerSnapshot(
       has_more: false,
       data: [
         {
+          quantity: 1,
           price: {
             id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
             product: "prod_VC9f5Sc2DPpwQ7",
@@ -270,6 +271,297 @@ test("checkout webhook does not log other $0 coupons or a discount-free session"
   assert.equal(otherResult.status, 200);
   assert.equal(noneResult.status, 200);
   assert.equal(calls, 0);
+});
+
+const FEEDBACK_PROMOTION_CODE_ID = "promo_1UjiAhKGvlehLKyZ409RUHsp";
+
+function livePaidFeedbackSession(
+  overrides: Partial<CheckoutSessionSnapshot> = {},
+): CheckoutSessionSnapshot {
+  return testerSnapshot({
+    id: "cs_live_feedback47",
+    payment_status: "paid",
+    customer_email: "tester@example.test",
+    discounts: [
+      { coupon: null, promotion_code: FEEDBACK_PROMOTION_CODE_ID },
+    ],
+    total_details: {
+      breakdown: {
+        discounts: [
+          {
+            discount: {
+              coupon: null,
+              source: { coupon: "39cS8kC8" },
+              promotion_code: FEEDBACK_PROMOTION_CODE_ID,
+            },
+          },
+        ],
+      },
+    },
+    ...overrides,
+  });
+}
+
+test("checkout webhook logs a paid FEEDBACK47 A$0 session as tester/A$0", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_live_feedback47",
+    object: "checkout.session",
+    status: "complete",
+    mode: "payment",
+    amount_subtotal: 4700,
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "paid",
+    payment_link: "plink_1UQSMnKGvlehLKyZL0xCaAqy",
+    customer_email: "tester@example.test",
+    discounts: [
+      { coupon: null, promotion_code: FEEDBACK_PROMOTION_CODE_ID },
+    ],
+  });
+  const logged: PurchaseLogRecord[] = [];
+  let retrieved = 0;
+  let promotionLookups = 0;
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    {
+      async retrieve() {
+        retrieved += 1;
+        return livePaidFeedbackSession();
+      },
+      async retrievePromotionCode() {
+        promotionLookups += 1;
+        throw new Error("breakdown already names the coupon");
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(retrieved, 1);
+  assert.equal(promotionLookups, 0);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.productTier, "standard");
+  assert.equal(logged[0]?.productLabel, "tester/A$0");
+  assert.equal(logged[0]?.amountTotal, 0);
+  assert.equal(logged[0]?.currency, "aud");
+  assert.equal(logged[0]?.paymentStatus, "paid");
+  assert.equal(logged[0]?.email, "tester@example.test");
+  assert.notEqual(logged[0]?.productLabel, "A$47 Standard");
+  assert.notEqual(logged[0]?.productTier, "premium");
+});
+
+test("checkout webhook resolves FEEDBACK47 by retrieving the promotion code", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_live_feedback47",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "paid",
+    discounts: [
+      { coupon: null, promotion_code: FEEDBACK_PROMOTION_CODE_ID },
+    ],
+    line_items: {
+      object: "list",
+      has_more: false,
+      data: [
+        {
+          quantity: 1,
+          price: {
+            id: "price_1UQSCIKGvlehLKyZqZBSvHsx",
+            product: "prod_VC9f5Sc2DPpwQ7",
+          },
+        },
+      ],
+    },
+  });
+  const logged: PurchaseLogRecord[] = [];
+  let retrievedSessions = 0;
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    {
+      async retrieve() {
+        retrievedSessions += 1;
+        return livePaidFeedbackSession({ total_details: null });
+      },
+      async retrievePromotionCode(id) {
+        assert.equal(id, FEEDBACK_PROMOTION_CODE_ID);
+        return {
+          id,
+          code: "FEEDBACK47",
+          coupon: "39cS8kC8",
+          promotion: { coupon: { id: "39cS8kC8" } },
+        };
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.productLabel, "tester/A$0");
+  assert.equal(logged[0]?.paymentStatus, "paid");
+  assert.equal(retrievedSessions, 1);
+});
+
+test("checkout webhook does not log other paid A$0 sessions", async () => {
+  const otherCoupon = signedPayload({
+    id: "cs_live_comp100",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "paid",
+    discounts: [{ coupon: "COMP-100" }],
+  });
+  const wrongPrice = signedPayload({
+    id: "cs_live_wrongprice",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "paid",
+  });
+  let calls = 0;
+  const log = async () => {
+    calls += 1;
+    return { ok: true as const };
+  };
+
+  const otherResult = await handleCheckoutSessionWebhook(
+    otherCoupon.payload,
+    otherCoupon.signature,
+    SECRET,
+    log,
+    undefined,
+    {
+      async retrieve() {
+        return livePaidFeedbackSession({
+          id: "cs_live_comp100",
+          discounts: [{ coupon: "COMP-100" }],
+          total_details: {
+            breakdown: {
+              discounts: [{ discount: { source: { coupon: "COMP-100" } } }],
+            },
+          },
+        });
+      },
+    },
+  );
+  const wrongPriceResult = await handleCheckoutSessionWebhook(
+    wrongPrice.payload,
+    wrongPrice.signature,
+    SECRET,
+    log,
+    undefined,
+    {
+      async retrieve() {
+        return livePaidFeedbackSession({
+          id: "cs_live_wrongprice",
+          line_items: {
+            data: [
+              {
+                quantity: 1,
+                price: { id: "price_other", product: "prod_other" },
+              },
+            ],
+          },
+        });
+      },
+    },
+  );
+
+  assert.equal(otherResult.status, 200);
+  assert.equal(wrongPriceResult.status, 200);
+  assert.equal(calls, 0);
+});
+
+test("checkout webhook still logs a paid A$47 session as standard when a coupon is present", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_test_standard19",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 4700,
+    currency: "aud",
+    payment_status: "paid",
+    customer_email: "standard@example.test",
+    discounts: [
+      { coupon: "39cS8kC8", promotion_code: FEEDBACK_PROMOTION_CODE_ID },
+    ],
+  });
+  const logged: PurchaseLogRecord[] = [];
+  let retrieved = 0;
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async (record) => {
+      logged.push(record);
+      return { ok: true };
+    },
+    undefined,
+    {
+      async retrieve() {
+        retrieved += 1;
+        return livePaidFeedbackSession();
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(retrieved, 0);
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0]?.productLabel, "A$47 Standard");
+  assert.equal(logged[0]?.amountTotal, 4700);
+  assert.equal(logged[0]?.paymentStatus, "paid");
+});
+
+test("checkout webhook returns 500 when the promotion code cannot be loaded", async () => {
+  const { payload, signature } = signedPayload({
+    id: "cs_live_feedback47",
+    object: "checkout.session",
+    status: "complete",
+    amount_total: 0,
+    currency: "aud",
+    payment_status: "paid",
+    discounts: [
+      { coupon: null, promotion_code: FEEDBACK_PROMOTION_CODE_ID },
+    ],
+  });
+
+  const result = await handleCheckoutSessionWebhook(
+    payload,
+    signature,
+    SECRET,
+    async () => ({ ok: true }),
+    undefined,
+    {
+      async retrieve() {
+        return livePaidFeedbackSession({ total_details: null });
+      },
+      async retrievePromotionCode() {
+        throw new Error("stripe down");
+      },
+    },
+  );
+
+  assert.equal(result.status, 500);
+  assert.equal(result.body.error, "Purchase log failed");
 });
 
 test("checkout webhook returns 500 when the Google Sheets log fails", async () => {
