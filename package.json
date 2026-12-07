@@ -1,32 +1,87 @@
-{
-  "name": "money-finder-v10",
-  "version": "0.1.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "stamp-brand": "python3 scripts/deploy_brand_assets.py",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "node --experimental-strip-types --test lib/assessment/flow.test.ts lib/assessment/persist.test.ts lib/assessment/reportStore.test.ts lib/site/publicSite.test.ts lib/ui/progress.test.ts lib/matching/match.test.ts lib/matching/normalizeAnswers.test.ts lib/matching/personas.test.ts lib/marketing/sideIncomePersonas.test.ts lib/marketing/sideIncomeGuides.test.ts lib/marketing/partnerProgram.test.ts lib/results/fromMatchReport.test.ts lib/results/incomeMilestones.test.ts lib/payment/handoff.test.ts lib/payment/verifySession.test.ts lib/payment/accessCookie.test.ts lib/payment/gate.test.ts lib/payment/webhook.test.ts lib/payment/checkoutWebhook.test.ts lib/payment/publicOrigin.test.ts lib/sheets/logPurchase.test.ts lib/share/referral.test.ts lib/catalog-import/validate.test.ts lib/payment/revalidateAccess.test.ts lib/share/social.test.ts lib/referrals/code.test.ts lib/referrals/checkoutLink.test.ts lib/referrals/auth.test.ts lib/referrals/ledger.test.ts lib/referrals/report.test.ts"
-  },
-  "dependencies": {
-    "@vercel/analytics": "^2.0.1",
-    "next": "16.3.3",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "recharts": "^3.10.1",
-    "stripe": "^22.6.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.3",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vercel": "^59.19.0"
+import assert from "node:assert/strict";
+import test from "node:test";
+import { logPurchaseToGoogleSheet, type PurchaseLogRecord } from "./logPurchase.ts";
+
+const record: PurchaseLogRecord = {
+  loggedAt: "2026-09-16T02:00:00.000Z",
+  eventId: "evt_test_1",
+  sessionId: "cs_test_paidSession123",
+  email: "paid@example.test",
+  amountTotal: 9700,
+  currency: "aud",
+  productTier: "premium",
+  productLabel: "A$97 Premium",
+  paymentStatus: "paid",
+  referralCode: "amy",
+  createdAt: "2026-09-16T01:00:00.000Z",
+  tester: false,
+  refunded: false,
+  paymentIntentId: "pi_test_1",
+  amountRefunded: null,
+};
+
+test("Google Sheets log skips when GOOGLE_SHEETS_LOG_URL is empty", async () => {
+  let called = false;
+  const result = await logPurchaseToGoogleSheet(record, {}, async () => {
+    called = true;
+    return { ok: true };
+  });
+  assert.equal(result.ok, true);
+  if (result.ok) {
+    assert.equal(result.skipped, true);
   }
-}
+  assert.equal(called, false);
+});
+
+test("Google Sheets log rejects a non-https destination", async () => {
+  const result = await logPurchaseToGoogleSheet(
+    record,
+    { GOOGLE_SHEETS_LOG_URL: "http://example.test/log" },
+    async () => ({ ok: true }),
+  );
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.reason, "invalid_log_url");
+  }
+});
+
+test("Google Sheets log posts the purchase row to the configured https URL", async () => {
+  let url = "";
+  let body = "";
+  let authorization = "";
+  const result = await logPurchaseToGoogleSheet(
+    record,
+    {
+      GOOGLE_SHEETS_LOG_URL: "https://example.test/sheets-log",
+      GOOGLE_SHEETS_LOG_TOKEN: "sheet-token",
+    },
+    async (input, init) => {
+      url = input;
+      body = init.body;
+      authorization = init.headers.authorization ?? "";
+      return { ok: true };
+    },
+  );
+
+  assert.equal(result.ok, true);
+  assert.equal(url, "https://example.test/sheets-log");
+  assert.equal(authorization, "Bearer sheet-token");
+  assert.match(body, /A\$97 Premium/);
+  assert.match(body, /cs_test_paidSession123/);
+  assert.match(body, /"referralCode":"amy"/);
+  assert.match(body, /"createdAt":"2026-09-16T01:00:00.000Z"/);
+  assert.match(body, /"tester":false/);
+  assert.equal(JSON.parse(body).recordType, undefined);
+});
+
+test("Google Sheets log surfaces a rejected destination", async () => {
+  const result = await logPurchaseToGoogleSheet(
+    record,
+    { GOOGLE_SHEETS_LOG_URL: "https://example.test/sheets-log" },
+    async () => ({ ok: false }),
+  );
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.reason, "sheets_rejected");
+  }
+});

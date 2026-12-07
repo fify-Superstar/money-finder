@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/Card";
 import { ShareMoneyMapCta } from "@/components/share/ShareMoneyMapCta";
 import { ASSESSMENT_RETAKE_HREF } from "@/lib/assessment/persist";
 import { customerFacingExplanation } from "@/lib/results/customerCopy";
+import { PremiumDelivery } from "@/components/results/PremiumDelivery";
+import type { PremiumPack } from "@/lib/results/premium/types";
 import type { MoneyMap, MoneyMapMatch, MoneyMapStep } from "@/lib/results/types";
 
 const RANK1_ACTIONS_ID = "rank-1-this-week";
@@ -256,9 +258,10 @@ function focusRank1Actions() {
 
 type MoneyMapViewProps = {
   map: MoneyMap;
+  premium?: PremiumPack | null;
 };
 
-export function MoneyMapView({ map }: MoneyMapViewProps) {
+export function MoneyMapView({ map, premium = null }: MoneyMapViewProps) {
   const [rank1, ...rest] = map.matches;
 
   if (!rank1) {
@@ -284,6 +287,8 @@ export function MoneyMapView({ map }: MoneyMapViewProps) {
           ))}
         </div>
       ) : null}
+
+      {premium ? <PremiumDelivery pack={premium} /> : null}
 
       <div className="no-print flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <a

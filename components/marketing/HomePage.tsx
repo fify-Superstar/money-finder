@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
 import { WhoItsFor } from "@/components/marketing/WhoItsFor";
 import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
@@ -13,12 +14,12 @@ const faqs = [
   {
     question: "Why pay when I can find income ideas for free?",
     answer:
-      "You are paying for structured matching around your own answers: your available time, starting budget, skills, preferences and goals. Money Finder ranks your Top 3, explains the fit and gives practical first actions, so you have a focused starting point rather than another long list of ideas.",
+      "The free preview asks four questions and shows one matching idea. Leaving an email saves those answers and shows the preview Top 3 on the page; it does not email you a Money Map. A$47 is the 12-question assessment: your Top 3, scores, explanations and practical first actions, so you have a focused starting point rather than another long list of ideas.",
   },
   {
     question: "What happens after I pay?",
     answer:
-      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a human review and a tailored first-month plan. Keep your checkout confirmation link so you can return on the same browser.",
+      "Stripe confirms your payment, then you complete the 12-question assessment. The automated Money Map shows your ranked matches, scores, explanations and first actions. Premium adds a 30-day plan for each match, a starter kit, an Australian setup checklist, and four weekly check-in prompts in the Money Map and PDF. They are not emailed. All of it is generated from the same answers. Keep your checkout confirmation link so you can return on the same browser.",
   },
   {
     question: "What is Money Finder?",
@@ -53,7 +54,7 @@ const faqs = [
   {
     question: "Which Money Map should I choose?",
     answer:
-      "A$47 is the automated assessment: an instant Top 3 from the matching engine. A$97 is the Personal Money Map: the same engine, plus human review, a tailored 7-day action path, and a 30-day milestone tracker. Neither guarantees income.",
+      "A$47 is the automated Top 3 from the matching engine. A$97 adds a 30-day plan for each of those matches, a starter kit, an Australian setup checklist, and four weekly check-in prompts in the Money Map and PDF. They are not emailed. Neither guarantees income.",
   },
 ];
 
@@ -108,6 +109,14 @@ export function HomePage({
                   Explore an example
                 </Button>
               </div>
+              <p className="mt-4 hidden text-sm leading-relaxed sm:block">
+                <Link
+                  href="/preview"
+                  className="inline-flex min-h-11 items-center text-sm text-mint-glow underline decoration-mint/50 underline-offset-4"
+                >
+                  Try a free preview first
+                </Link>
+              </p>
               <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
                 <span>Secure Stripe checkout</span>
                 <span>One-time payment</span>
@@ -363,8 +372,16 @@ export function HomePage({
             <p className="premium-eyebrow">CHOOSE YOUR NEXT STEP</p>
             <h2 className="premium-heading mt-4">Clarity, at your pace.</h2>
             <p className="mx-auto mt-4 max-w-xl text-muted">
-              Start with an automated Money Map, or add a human review and a
-              tailored plan for your first month.
+              Start with the automated Top 3, or add 30-day plans, a starter
+              kit, and an Australian setup checklist.
+            </p>
+            <p className="mx-auto mt-4 max-w-xl text-sm">
+              <Link
+                href="/preview"
+                className="inline-flex min-h-11 items-center text-sm text-mint-glow underline decoration-mint/50 underline-offset-4"
+              >
+                Try a free preview first
+              </Link>
             </p>
           </div>
           <PricingTiers
@@ -466,10 +483,18 @@ export function HomePage({
         </div>
       </Container>
       <div className="mobile-purchase-bar" aria-label="Get your Money Map">
-        <div>
-          <p className="text-sm font-medium">Your personalised Top 3</p>
-          <p className="mt-1 text-xs text-muted">A$47 once · no subscription</p>
-          <MoneyBackPromise className="mt-1 text-xs" />
+        <div className="min-w-0">
+          <p className="text-sm font-medium leading-tight">Your personalised Top 3</p>
+          <p className="text-xs leading-tight text-muted">A$47 once · no subscription</p>
+          <div className="flex flex-wrap items-baseline gap-x-1.5 text-xs leading-tight">
+            <Link
+              href="/preview"
+              className="text-mint-glow underline decoration-mint/50 underline-offset-2"
+            >
+              Try a free preview first
+            </Link>
+            <MoneyBackPromise className="text-xs leading-tight" />
+          </div>
         </div>
         <PaymentClickTracker tier="standard" location="mobile_purchase_bar">
           <Button href={standardHref} size="sm">

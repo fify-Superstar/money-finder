@@ -18,6 +18,8 @@ import {
   matchAssessmentSafely,
 } from "@/lib/matching/match";
 import { moneyMapFromMatchReport } from "@/lib/results/fromMatchReport";
+import { premiumFromMatchReport } from "@/lib/results/premium/build";
+import type { PaidProductTier } from "@/lib/payment/verifySession";
 import type { MatchReport } from "@/lib/matching/types";
 
 type ResultsView =
@@ -29,8 +31,10 @@ type ResultsView =
 
 export function ResultsWorkspace({
   sessionId = null,
+  productTier = "standard",
 }: {
   sessionId?: string | null;
+  productTier?: PaidProductTier;
 }) {
   const [view, setView] = useState<ResultsView>({ status: "loading" });
 
@@ -134,5 +138,12 @@ export function ResultsWorkspace({
     );
   }
 
-  return <MoneyMapView map={map} />;
+  return (
+    <MoneyMapView
+      map={map}
+      premium={
+        productTier === "premium" ? premiumFromMatchReport(view.report) : null
+      }
+    />
+  );
 }
