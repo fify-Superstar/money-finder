@@ -24,7 +24,10 @@ export default async function UnlockPage({
     params.ref,
     cookieStore.get(REFERRAL_COOKIE_NAME)?.value,
   );
-  const premiumHref = premiumHrefForVisit();
+  const premiumHref = premiumHrefForVisit(
+    params.ref,
+    cookieStore.get(REFERRAL_COOKIE_NAME)?.value,
+  );
 
   return (
     <Container className="py-12 sm:py-16">
