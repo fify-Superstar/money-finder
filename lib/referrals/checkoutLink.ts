@@ -38,10 +38,10 @@ export function withClientReferenceId(
 }
 
 /**
- * Attribute only the A$47 standard Payment Link.
- * Demo mode (/assessment) and the A$97 link are returned unchanged.
+ * Attribute a href only when it is exactly the given Payment Link.
+ * Demo mode (/assessment) and any other URL are returned unchanged.
  */
-export function attributedStandardCheckoutHref(
+function attributedCheckoutHref(
   href: string,
   paymentLinkUrl: string | null,
   referralCode: string | null | undefined,
@@ -50,6 +50,24 @@ export function attributedStandardCheckoutHref(
     return href;
   }
   return withClientReferenceId(href, referralCode);
+}
+
+/** Attribute only the A$47 standard Payment Link. */
+export function attributedStandardCheckoutHref(
+  href: string,
+  paymentLinkUrl: string | null,
+  referralCode: string | null | undefined,
+): string {
+  return attributedCheckoutHref(href, paymentLinkUrl, referralCode);
+}
+
+/** Attribute only the A$97 Premium Payment Link. */
+export function attributedPremiumCheckoutHref(
+  href: string,
+  paymentLinkUrl: string | null,
+  referralCode: string | null | undefined,
+): string {
+  return attributedCheckoutHref(href, paymentLinkUrl, referralCode);
 }
 
 export function referralQueryValues(
@@ -74,9 +92,19 @@ export function standardHrefForVisit(
   );
 }
 
-/** The A$97 link never receives a referral parameter. */
+/**
+ * The A$97 Premium link gets the same creator code as the A$47 link:
+ * ?ref= on this visit wins, then the mf_ref cookie. No code, no change.
+ */
 export function premiumHrefForVisit(
+  ref?: string | string[] | undefined,
+  cookieValue?: string | undefined,
   config: StripePaymentHandoffConfig = getStripeHandoffConfig(),
 ): string {
-  return getCustomerPremiumStartHref(config);
+  const code = resolveReferralCode(referralQueryValues(ref), cookieValue);
+  return attributedPremiumCheckoutHref(
+    getCustomerPremiumStartHref(config),
+    config.premiumPaymentLinkUrl,
+    code,
+  );
 }
