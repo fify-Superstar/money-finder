@@ -94,7 +94,10 @@ export function PricingTiers({
           <ul className="mt-6 space-y-3 text-sm leading-relaxed">
             <li>30-day plan for each of your Top 3, sized to your hours and budget</li>
             <li>Pricing guide, first-customer scripts, and listing copy</li>
-            <li>Australian setup checklist and four weekly check-ins</li>
+            <li>
+              Four weekly check-in prompts in your Money Map and PDF, not
+              emailed
+            </li>
           </ul>
           <div className="mt-8 flex flex-1 flex-col justify-end gap-4">
             <PaymentClickTracker

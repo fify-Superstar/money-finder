@@ -75,8 +75,9 @@ export function PremiumDelivery({ pack }: { pack: PremiumPack }) {
         </h2>
         <p className="break-words leading-relaxed text-muted">
           A 30-day plan and starter kit for each of your Top 3, an Australian
-          setup checklist, and four weekly check-ins. Generated from your
-          answers. These are ranked fits, not a promise of income.
+          setup checklist, and four weekly check-in prompts. The prompts are
+          in this Money Map and the PDF. They are not emailed. Generated from
+          your answers. These are ranked fits, not a promise of income.
         </p>
       </div>
 
@@ -273,7 +274,7 @@ export function PremiumDelivery({ pack }: { pack: PremiumPack }) {
           id="premium-check-ins"
           className="font-display text-2xl tracking-tight break-words"
         >
-          Week 1–4 check-ins
+          Week 1–4 check-in prompts
         </h2>
         <p className="break-words text-sm leading-relaxed text-muted">
           {pack.checkInNote}

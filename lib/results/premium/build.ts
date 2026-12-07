@@ -1009,6 +1009,6 @@ export function premiumFromMatchReport(report: MatchReport): PremiumPack {
     ...setup,
     checkIns: buildCheckIns(report),
     checkInNote:
-      "These check-ins stay on this page and in the PDF you save from this browser. Money Finder does not email them.",
+      "These check-in prompts stay in this Money Map and in the PDF you save from this browser. Money Finder does not email them.",
   };
 }

@@ -24,7 +24,7 @@ export default async function ResultsPage() {
         title="Your Money Map"
         description={
           premium
-            ? "Your Top 3, plus a 30-day plan, starter kit, Australian setup checklist, and weekly check-ins."
+            ? "Your Top 3, plus a 30-day plan, starter kit, Australian setup checklist, and four weekly check-in prompts in this Money Map and PDF."
             : "Your Top 3, why each one fits, and the first moves to make."
         }
       />
