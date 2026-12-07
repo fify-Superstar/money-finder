@@ -19,6 +19,7 @@ const record = buildPreviewSignupRecord({
     name: "Proofreading & Editing",
     why: "It fits the time and starting budget you chose.",
   },
+  marketingConsent: false,
 });
 
 test("preview signup log skips when GOOGLE_SHEETS_LOG_URL is empty", async () => {
@@ -56,6 +57,7 @@ test("preview signup posts recordType preview_signup and not a purchase row", as
   assert.equal(parsed.recordType, "preview_signup");
   assert.equal(parsed.source, "free_preview");
   assert.equal(parsed.email, "reader@example.com");
+  assert.equal(parsed.marketingConsent, false);
   assert.equal("amountTotal" in parsed, false);
   assert.equal("productTier" in parsed, false);
   assert.equal("sessionId" in parsed, false);

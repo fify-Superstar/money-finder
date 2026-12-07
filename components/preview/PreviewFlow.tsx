@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { isValidEmail } from "@/lib/assessment/engine";
 import { PREVIEW_QUESTIONS, type PreviewAnswers } from "@/lib/preview/questions";
 import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker";
@@ -75,6 +76,7 @@ export function PreviewFlow({ standardHref }: { standardHref: string }) {
   const [teaser, setTeaser] = useState<PublicIdea | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [marketingConsent, setMarketingConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [emailError, setEmailError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -163,6 +165,7 @@ export function PreviewFlow({ standardHref }: { standardHref: string }) {
     try {
       const response = await postJson("/api/preview/unlock", {
         email: trimmed,
+        marketingConsent,
         company_website: honeypot,
         answers: {
           goal: answers.goal,
@@ -384,7 +387,10 @@ export function PreviewFlow({ standardHref }: { standardHref: string }) {
                 <p className="text-sm leading-relaxed text-muted">
                   {teaser
                     ? "Leave your email. We save it with these answers and this preview match, then show the preview Top 3 on this page. We don't send a results email."
-                    : "Leave your email and we will save it with these answers. We don't send a results email, and there is no match to reveal for this combination."}
+                    : "Leave your email and we will save it with these answers. We don't send a results email, and there is no match to reveal for this combination."}{" "}
+                  <Link href="/privacy" className="underline underline-offset-2">
+                    Privacy policy
+                  </Link>
                 </p>
                 <TextField
                   id="preview-email"
@@ -402,6 +408,19 @@ export function PreviewFlow({ standardHref }: { standardHref: string }) {
                     setEmailError(null);
                   }}
                 />
+                <label className="flex items-start gap-3 text-sm leading-relaxed">
+                  <input
+                    type="checkbox"
+                    name="marketingConsent"
+                    checked={marketingConsent}
+                    onChange={(event) => setMarketingConsent(event.target.checked)}
+                    className="mt-1 size-4 accent-[#95efc1]"
+                  />
+                  <span>
+                    Send me occasional tips and offers from Money Finder.
+                    Unsubscribe any time.
+                  </span>
+                </label>
                 <div
                   aria-hidden="true"
                   className="absolute -left-[10000px] h-px w-px overflow-hidden"

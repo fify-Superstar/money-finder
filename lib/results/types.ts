@@ -12,11 +12,16 @@ export type MoneyMapMatch = {
   incomePotentialMax: number;
   milestones: [MoneyMapStep, MoneyMapStep, MoneyMapStep];
   actions: [MoneyMapStep, MoneyMapStep, MoneyMapStep];
+  rateNote: string;
+  startupNote: string;
+  platformNote: string;
+  avoidNotes: string[];
 };
 
 export type MoneyMap = {
   firstName: string;
   insight: string;
+  situation: string;
   matches: MoneyMapMatch[];
 };
 

@@ -8,23 +8,33 @@ import type { MappedAnswers } from "./types.ts";
 
 export const TIME_UNDER_5_HOURS = "Under 5 hours";
 
+/**
+ * Representative hours inside each answer band.
+ * Midpoints, not the old ceiling (5–10 stored as 10) and not "under 5" stored as 4.
+ * Open ends use a value the words still allow: under 5 stays under 5; 20+ stays above 20.
+ */
 const TIME_HOURS: Record<string, number> = {
-  [TIME_UNDER_5_HOURS]: 4,
-  "5 to 10 hours": 10,
-  "5–10 hours": 10,
-  "10 to 20 hours": 20,
-  "10–20 hours": 20,
-  "More than 20 hours": 40,
-  "20+ hours": 40,
+  [TIME_UNDER_5_HOURS]: 3,
+  "5 to 10 hours": 7.5,
+  "5–10 hours": 7.5,
+  "10 to 20 hours": 15,
+  "10–20 hours": 15,
+  "More than 20 hours": 25,
+  "20+ hours": 25,
 };
 
+/**
+ * Representative dollars inside each answer band.
+ * Midpoints, not the floor (so "500 - 2000" is not treated as $500).
+ * "2000+" stays above 2000 without inventing a large bankroll.
+ */
 const BUDGET_DOLLARS: Record<string, number> = {
   "0 dollars": 0,
   "$0 — I need free/low-cost options": 0,
-  "100 - 500 dollars": 100,
-  "500 - 2000 dollars": 500,
-  "2000+ dollars": 2000,
-  "Over 2000 dollars": 2000,
+  "100 - 500 dollars": 300,
+  "500 - 2000 dollars": 1250,
+  "2000+ dollars": 3000,
+  "Over 2000 dollars": 3000,
 };
 
 const INCOME_BANDS: Record<string, { min: number; max: number; score: number }> =

@@ -28,6 +28,7 @@ export type PreviewSignupRecord = {
     name: string;
     why: string;
   } | null;
+  marketingConsent: boolean;
 };
 
 export function buildPreviewSignupRecord(input: {
@@ -35,6 +36,7 @@ export function buildPreviewSignupRecord(input: {
   email: string;
   answers: PreviewAnswers;
   teaser: PreviewIdea | null;
+  marketingConsent: boolean;
 }): PreviewSignupRecord {
   return {
     recordType: PREVIEW_SIGNUP_RECORD_TYPE,
@@ -50,6 +52,7 @@ export function buildPreviewSignupRecord(input: {
     teaser: input.teaser
       ? { name: input.teaser.name, why: input.teaser.why }
       : null,
+    marketingConsent: input.marketingConsent === true,
   };
 }
 

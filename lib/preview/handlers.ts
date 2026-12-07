@@ -139,6 +139,13 @@ export async function handlePreviewTeaser(
   };
 }
 
+function readMarketingConsent(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  return (value as { marketingConsent?: unknown }).marketingConsent === true;
+}
+
 function honeypotTripped(value: unknown): boolean {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -212,11 +219,13 @@ export async function handlePreviewUnlock(
 
   const ideas = previewIdeas(answers);
   const teaser = ideas[0] ?? null;
+  const marketingConsent = readMarketingConsent(parsed.value);
   const record = buildPreviewSignupRecord({
     loggedAt: new Date(now).toISOString(),
     email,
     answers,
     teaser,
+    marketingConsent,
   });
 
   const logSignup = deps.logSignup ?? logPreviewSignupToGoogleSheet;

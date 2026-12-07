@@ -15,6 +15,7 @@ import {
   hasEnteredAnswers,
   trySubmit,
 } from "./engine";
+import { writeSavedReport } from "./reportStore";
 import {
   ASSESSMENT_RETAKE_PARAM,
   isAssessmentRetakeRequest,
@@ -38,7 +39,13 @@ type AssessmentContextValue = {
 
 const AssessmentContext = createContext<AssessmentContextValue | null>(null);
 
-export function AssessmentProvider({ children }: { children: ReactNode }) {
+export function AssessmentProvider({
+  children,
+  sessionId = null,
+}: {
+  children: ReactNode;
+  sessionId?: string | null;
+}) {
   const [state, dispatch] = useReducer(
     assessmentReducer,
     undefined,
@@ -78,7 +85,10 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
       return;
     }
     writeStoredAssessment(state);
-  }, [state]);
+    if (state.step === "complete") {
+      writeSavedReport(sessionId, state);
+    }
+  }, [sessionId, state]);
 
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -105,10 +115,13 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
         const nextState = trySubmit(state, submittedAt);
         dispatch({ type: "submit", submittedAt });
         writeStoredAssessment(nextState);
+        if (nextState.step === "complete") {
+          writeSavedReport(sessionId, nextState);
+        }
         return nextState.step === "complete";
       },
     }),
-    [state],
+    [sessionId, state],
   );
 
   return (

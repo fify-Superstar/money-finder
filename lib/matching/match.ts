@@ -12,6 +12,16 @@ import {
   type OpportunityMatch,
 } from "./types.ts";
 import {
+  assetBoost,
+  goalFitScore,
+  incomeFit,
+  incomeRelation,
+  incomeRelationSentence,
+  matchingAvoidances,
+  AVOIDANCE_PENALTY,
+  workStyleMatches,
+} from "./fit.ts";
+import {
   opportunityIdealTimeHours,
   opportunityIncomeScore,
 } from "./v9Fields.ts";
@@ -24,6 +34,9 @@ export function passesHardConstraints(
   mapped: MappedAnswers,
   opportunity: Opportunity,
 ): boolean {
+  if (matchingAvoidances(mapped.avoidances, opportunity.blockedBy).length > 0) {
+    return false;
+  }
   return (
     mapped.budgetDollars >= opportunity.minBudgetDollars &&
     mapped.timeHours >= opportunity.minTimeHours &&
@@ -60,18 +73,11 @@ export function techFit(respTech: number, oppTech: number): number {
   return Math.max(0, 1 - (oppTech - respTech) / 4);
 }
 
-export function incomeFit(respIncome: number, oppIncome: number): number {
-  if (respIncome <= 0) {
-    return 0;
-  }
-  if (oppIncome >= respIncome) {
-    return 1;
-  }
-  return Math.max(0, 1 - Math.abs(respIncome - oppIncome) / 4);
-}
+export { incomeFit };
 
-export function tieScore(score: number, catalogIndex: number): number {
-  return score + catalogIndex / 10_000;
+/** Catalog row order is not a ranking signal. */
+export function tieScore(score: number, _catalogIndex: number): number {
+  return score;
 }
 
 export function scoreDimensionFits(
@@ -81,6 +87,16 @@ export function scoreDimensionFits(
   const eligible = passesHardConstraints(mapped, opportunity);
   const oppIncome = opportunityIncomeScore(opportunity);
   const income = incomeFit(mapped.desiredIncomeScore, oppIncome);
+  const specified = mapped.desiredIncomeLabel.trim().length > 0;
+  const relation = specified
+    ? incomeRelation({
+        specified,
+        userMin: mapped.desiredIncomeMin,
+        userMax: mapped.desiredIncomeMax,
+        opportunityMin: opportunity.incomePotentialMin,
+        opportunityMax: opportunity.incomePotentialMax,
+      })
+    : "unspecified";
 
   return {
     budget: eligible ? 1 : 0,
@@ -91,13 +107,13 @@ export function scoreDimensionFits(
     ),
     skill: equalityFit(opportunity.skills.includes(mapped.skill)),
     workStyle: equalityFit(
-      opportunity.workingStyles.includes(mapped.workingStyle),
+      workStyleMatches(mapped.workingStyle, opportunity.workingStyles),
     ),
-    goal: equalityFit(opportunity.goals.includes(mapped.goal)),
+    goal: goalFitScore(mapped.goal, opportunity.goals),
     risk: riskFit(mapped.riskTolerance, opportunity.riskRequirement),
     technology: techFit(mapped.techComfort, opportunity.techRequirement),
     income,
-    incomeCompatible: oppIncome >= mapped.desiredIncomeScore,
+    incomeCompatible: relation === "overlaps",
   };
 }
 
@@ -128,26 +144,34 @@ export function buildExplanation(
     minTimeHours: number;
     budgetDollars: number;
     minBudgetDollars: number;
+    incomeSentence?: string | null;
+    assetSentence?: string | null;
+    avoidanceSentence?: string | null;
+    blockedAvoidances?: string[];
   },
 ): string {
   if (!eligible) {
+    if (details?.blockedAvoidances && details.blockedAvoidances.length > 0) {
+      return `Not eligible: you asked to avoid ${details.blockedAvoidances.join(", ")}.`;
+    }
     return INELIGIBLE_EXPLANATION;
   }
 
-  const incomeAboveTarget =
-    details !== undefined
-      ? details.desiredIncomeScore > details.opportunityIncomeScore
-      : !fits.incomeCompatible;
+  const incomeSentence =
+    details && "incomeSentence" in details
+      ? details.incomeSentence
+      : !fits.incomeCompatible
+        ? "The listed income range is below the extra income you said you wanted."
+        : "The listed income range overlaps the extra income you said you wanted.";
   const timeLimiting =
     details !== undefined && details.timeHours < details.minTimeHours;
   const budgetWithin =
     details === undefined || details.budgetDollars >= details.minBudgetDollars;
 
-  const parts = [
-    incomeAboveTarget
-      ? "Eligible match; your income target is above the listed opportunity potential."
-      : "Eligible match; the listed income potential is compatible with your target.",
-  ];
+  const parts = ["Eligible match."];
+  if (incomeSentence) {
+    parts.push(incomeSentence);
+  }
 
   if (fits.skill === 1) {
     parts.push("Strong skill fit.");
@@ -172,6 +196,12 @@ export function buildExplanation(
   if (budgetWithin) {
     parts.push("Budget is within your stated range.");
   }
+  if (details?.assetSentence) {
+    parts.push(details.assetSentence);
+  }
+  if (details?.avoidanceSentence) {
+    parts.push(details.avoidanceSentence);
+  }
 
   return parts.join(" ");
 }
@@ -180,13 +210,37 @@ export function evaluateOpportunity(
   mapped: MappedAnswers,
   opportunity: Opportunity,
 ): OpportunityMatch {
+  const blockedAvoidances = matchingAvoidances(
+    mapped.avoidances,
+    opportunity.blockedBy,
+  );
+  const penalised = matchingAvoidances(
+    mapped.avoidances,
+    opportunity.penalisedBy,
+  );
   const eligible = passesHardConstraints(mapped, opportunity);
   const fits = scoreDimensionFits(mapped, opportunity);
+  const boost = eligible
+    ? assetBoost(mapped.assets, opportunity.assetKeywords)
+    : 0;
+  const penalty = eligible && penalised.length > 0 ? AVOIDANCE_PENALTY : 0;
+  const specified = mapped.desiredIncomeLabel.trim().length > 0;
+  const relation = specified
+    ? incomeRelation({
+        specified,
+        userMin: mapped.desiredIncomeMin,
+        userMax: mapped.desiredIncomeMax,
+        opportunityMin: opportunity.incomePotentialMin,
+        opportunityMax: opportunity.incomePotentialMax,
+      })
+    : "unspecified";
 
   return {
     opportunity,
     eligible,
-    score: weightedScore(fits, eligible),
+    score: roundScore(
+      Math.min(100, Math.max(0, weightedScore(fits, eligible) - penalty + boost)),
+    ),
     rank: null,
     explanation: buildExplanation(eligible, fits, {
       desiredIncomeScore: mapped.desiredIncomeScore,
@@ -195,6 +249,16 @@ export function evaluateOpportunity(
       minTimeHours: opportunity.minTimeHours,
       budgetDollars: mapped.budgetDollars,
       minBudgetDollars: opportunity.minBudgetDollars,
+      incomeSentence: incomeRelationSentence(relation),
+      assetSentence:
+        boost > 0
+          ? "It lines up with something you said you already have."
+          : null,
+      avoidanceSentence:
+        penalised.length > 0
+          ? `You asked to avoid ${penalised.join(", ")}. This is ranked lower because of that.`
+          : null,
+      blockedAvoidances,
     }),
     fits,
   };
@@ -207,31 +271,35 @@ export function compareMatches(
   if (left.eligible !== right.eligible) {
     return left.eligible ? -1 : 1;
   }
-
-  return right.score - left.score;
+  if (left.score !== right.score) {
+    return right.score - left.score;
+  }
+  if (left.fits.skill !== right.fits.skill) {
+    return right.fits.skill - left.fits.skill;
+  }
+  if (left.fits.goal !== right.fits.goal) {
+    return right.fits.goal - left.fits.goal;
+  }
+  if (left.opportunity.minBudgetDollars !== right.opportunity.minBudgetDollars) {
+    return left.opportunity.minBudgetDollars - right.opportunity.minBudgetDollars;
+  }
+  const byName = left.opportunity.name.localeCompare(right.opportunity.name);
+  if (byName !== 0) {
+    return byName;
+  }
+  return left.opportunity.id.localeCompare(right.opportunity.id);
 }
 
 export function rankMatches(matches: OpportunityMatch[]): OpportunityMatch[] {
-  const tieScores = matches.map((match, index) =>
-    tieScore(match.score, index + 1),
+  const ranked = matches.filter((match) => match.eligible).slice().sort(compareMatches);
+  const rankById = new Map(
+    ranked.map((match, index) => [match.opportunity.id, index + 1]),
   );
 
-  return matches.map((match, index) => {
-    if (!match.eligible) {
-      return { ...match, rank: null };
-    }
-
-    const tsc = tieScores[index] ?? 0;
-    const better = matches.reduce((count, other, otherIndex) => {
-      if (!other.eligible) {
-        return count;
-      }
-      const otherTie = tieScores[otherIndex] ?? 0;
-      return otherTie > tsc ? count + 1 : count;
-    }, 0);
-
-    return { ...match, rank: better + 1 };
-  });
+  return matches.map((match) => ({
+    ...match,
+    rank: match.eligible ? (rankById.get(match.opportunity.id) ?? null) : null,
+  }));
 }
 
 export function selectTop3(matches: OpportunityMatch[]): OpportunityMatch[] {
@@ -249,6 +317,22 @@ export function matchOpportunities(
   return rankMatches(
     catalog.map((opportunity) => evaluateOpportunity(mapped, opportunity)),
   );
+}
+
+export function matchAssessmentSafely(
+  answers: AssessmentAnswers,
+  catalog?: readonly Opportunity[],
+): { ok: true; report: MatchReport } | { ok: false } {
+  try {
+    return {
+      ok: true,
+      report: catalog
+        ? matchAssessment(answers, catalog)
+        : matchAssessment(answers),
+    };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export function matchAssessment(

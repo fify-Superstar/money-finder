@@ -77,7 +77,31 @@ test("unlock returns the preview Top 3 and still succeeds when logging fails", a
   assert.equal(posted?.recordType, "preview_signup");
   assert.equal(posted?.source, "free_preview");
   assert.equal(posted?.teaser?.name, ideas[0]?.name);
+  assert.equal(posted?.marketingConsent, false);
   assert.equal(JSON.stringify(result.body).includes("actions"), false);
+});
+
+test("a ticked tips box is logged as marketingConsent true", async () => {
+  let posted: PreviewSignupRecord | null = null;
+  const result = await handlePreviewUnlock(
+    request({
+      email: "reader@example.com",
+      answers,
+      marketingConsent: true,
+      company_website: "",
+    }),
+    {
+      store: createRateLimitStore(),
+      now: 2_000,
+      logSignup: async (record) => {
+        posted = record;
+        return { ok: true, skipped: true };
+      },
+    },
+  );
+
+  assert.equal(result.status, 200);
+  assert.equal(posted?.marketingConsent, true);
 });
 
 test("honeypot submissions are ignored and not logged", async () => {

@@ -9,6 +9,9 @@ import type { PaidProductTier } from "../payment/verifySession.ts";
 
 export type { PaidProductTier };
 
+/** Sheet label for a 100% off Feedback tester redemption. Not a Premium sale. */
+export const TESTER_PURCHASE_LABEL = "tester/A$0" as const;
+
 export type PurchaseLogRecord = {
   loggedAt: string;
   eventId: string;
@@ -17,7 +20,10 @@ export type PurchaseLogRecord = {
   amountTotal: number;
   currency: string;
   productTier: PaidProductTier;
-  productLabel: "A$47 Standard" | "A$97 Premium";
+  productLabel:
+    | "A$47 Standard"
+    | "A$97 Premium"
+    | typeof TESTER_PURCHASE_LABEL;
   paymentStatus: string;
 };
 
