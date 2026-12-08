@@ -2,6 +2,7 @@ import { PaymentClickTracker } from "@/components/marketing/PaymentClickTracker"
 import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { pricingTrackingLocation } from "@/lib/marketing/pricingLocation";
 import { PREMIUM_CARD_VISIBLE } from "@/lib/site/premiumCard";
 
 type PricingTiersProps = {
@@ -9,6 +10,8 @@ type PricingTiersProps = {
   premiumHref: string;
   paymentLinked: boolean;
   id?: string;
+  /** Label for checkout-click tracking. Defaults to the section id. */
+  trackingLocation?: string;
 };
 
 export function PricingTiers({
@@ -16,7 +19,9 @@ export function PricingTiers({
   premiumHref,
   paymentLinked,
   id,
+  trackingLocation,
 }: PricingTiersProps) {
+  const location = pricingTrackingLocation({ id, trackingLocation });
   const checkoutNote = paymentLinked
     ? "Pay securely with Stripe → complete the assessment → see your matches. Matches are not a promise of income."
     : "Pre-launch private demo. Nothing is charged. Matches are not a promise of income.";
@@ -58,7 +63,7 @@ export function PricingTiers({
           <div className="mt-8 flex flex-1 flex-col justify-end gap-4">
             <PaymentClickTracker
               tier="standard"
-              location={id ?? "homepage_repeat"}
+              location={location}
             >
               <Button
                 href={standardHref}
@@ -102,7 +107,7 @@ export function PricingTiers({
           <div className="mt-8 flex flex-1 flex-col justify-end gap-4">
             <PaymentClickTracker
               tier="premium"
-              location={id ?? "homepage_repeat"}
+              location={location}
             >
               <Button href={premiumHref} fullWidth size="lg">
                 Get the A$97 Personal Money Map

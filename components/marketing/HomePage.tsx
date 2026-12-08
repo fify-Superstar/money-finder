@@ -5,6 +5,7 @@ import { exampleMap, exampleMatches } from "@/lib/marketing/exampleMap";
 import { MoneyBackPromise } from "@/components/marketing/MoneyBackPromise";
 import { business, filled, publishedTestimonials } from "@/lib/site/business";
 import { Container } from "@/components/layout/Container";
+import { MobilePurchaseBar } from "@/components/marketing/MobilePurchaseBar";
 import { PricingTiers } from "@/components/marketing/PricingTiers";
 import { ReferralCapture } from "@/components/share/ReferralCapture";
 import { ShareMoneyMapCta } from "@/components/share/ShareMoneyMapCta";
@@ -366,7 +367,7 @@ export function HomePage({
           </div>
         </Container>
       </section>
-      <section id="pricing" className="scroll-mt-24">
+      <section id="pricing" data-hide-purchase-bar className="scroll-mt-24">
         <Container className="py-16 sm:py-20">
           <div className="mb-9 text-center">
             <p className="premium-eyebrow">CHOOSE YOUR NEXT STEP</p>
@@ -385,6 +386,7 @@ export function HomePage({
             </p>
           </div>
           <PricingTiers
+            trackingLocation="pricing"
             standardHref={standardHref}
             premiumHref={premiumHref}
             paymentLinked={paymentLinked}
@@ -452,7 +454,7 @@ export function HomePage({
         </Container>
       </section>
       <Container className="py-16 sm:py-20">
-        <div className="premium-closing p-8 text-center sm:p-14">
+        <div data-hide-purchase-bar className="premium-closing p-8 text-center sm:p-14">
           <p className="premium-eyebrow">
             YOUR NEXT CHAPTER STARTS WITH A DIRECTION
           </p>
@@ -482,7 +484,7 @@ export function HomePage({
           <ShareMoneyMapCta />
         </div>
       </Container>
-      <div className="mobile-purchase-bar" aria-label="Get your Money Map">
+      <MobilePurchaseBar>
         <div className="min-w-0">
           <p className="text-sm font-medium leading-tight">Your personalised Top 3</p>
           <p className="text-xs leading-tight text-muted">A$47 once · no subscription</p>
@@ -501,7 +503,7 @@ export function HomePage({
             Get my map ↗
           </Button>
         </PaymentClickTracker>
-      </div>
+      </MobilePurchaseBar>
     </div>
   );
 }
