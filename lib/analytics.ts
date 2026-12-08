@@ -11,7 +11,8 @@ export function sendAnalyticsEvent(name: string, parameters: Record<string, unkn
       // eslint-disable-next-line prefer-rest-params
       target.dataLayer!.push(arguments);
     }
-    enqueue("event", name, { ...parameters, send_to: "G-4BR3XEQRF0" });
+    // transport_type "beacon" lets the hit finish even when the click navigates away to Stripe.
+    enqueue("event", name, { transport_type: "beacon", ...parameters, send_to: "G-4BR3XEQRF0" });
   } catch {
     // Analytics is optional; the customer journey must continue.
   }
