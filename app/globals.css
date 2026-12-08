@@ -295,6 +295,13 @@ footer {
     border-radius: 18px;
     background: #0d1b17f5;
     box-shadow: 0 8px 35px #0008;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .mobile-purchase-bar[data-hidden="true"] {
+    opacity: 0;
+    transform: translateY(16px);
+    visibility: hidden;
+    pointer-events: none;
   }
 }
 
