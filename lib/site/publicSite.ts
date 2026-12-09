@@ -11,6 +11,7 @@ export type PublicPage = {
     | "/terms"
     | "/about"
     | "/partners"
+    | "/how-it-works"
     | (typeof sideIncomePersonas)[number]["path"]
     | (typeof sideIncomeGuides)[number]["path"];
   changeFrequency: "monthly" | "yearly";
@@ -44,6 +45,7 @@ export function publicPages(): PublicPage[] {
     pages.push({ path: "/about", changeFrequency: "yearly", priority: 0.4 });
   }
   pages.push({ path: "/partners", changeFrequency: "monthly", priority: 0.5 });
+  pages.push({ path: "/how-it-works", changeFrequency: "monthly", priority: 0.6 });
   return pages;
 }
 

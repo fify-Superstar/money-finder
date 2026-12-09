@@ -6,6 +6,7 @@ import { business, filled, operatorLine } from "@/lib/site/business";
 
 const footerLinks = [
   { href: "/", label: "Home" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/#pricing", label: "Assessment" },
   { href: "/partners", label: "Partners" },
   { href: "/privacy", label: "Privacy policy" },
